@@ -391,11 +391,10 @@
       }
       if (daily) { score += Math.min(8, daily / 30000); why.push("일당 " + fmt(daily) + "원"); }
       if (job.sponsored) { score += 25; why.unshift("추천 슬롯"); }
-      if (sameArea) { score += 40; why.unshift("같은 " + district.split(" ").pop()); }
+      if (sameArea) { score += 40; }
       else if (distance != null) {
         if (distance <= 2) score += 34; else if (distance <= 5) score += 26;
         else if (distance <= 10) score += 18; else if (distance <= 20) score += 10; else score += 2;
-        why.unshift("약 " + distanceLabel(distance));
       }
       out.push(Object.assign({}, job, {
         _score: score, _distance: distance, _same: sameArea,
@@ -422,7 +421,7 @@
       if (v >= 100000) return (v / 10000).toFixed(1).replace(".0", "") + "만원";
       return fmt(v) + "원";
     });
-    const unit = { "일급": "일당", "시급": "시급", "시급(표기)": "시급" }[job.pay_type] || "";
+    const unit = { "일급": "일당", "시급": "시급", "시급(표기)": "시급", "월급": "월급", "연봉": "연봉" }[job.pay_type] || "";
     if (unit && text && text.indexOf(unit) < 0 && text.indexOf("급여") !== 0) return unit + " " + text;
     return text || "급여 협의";
   }

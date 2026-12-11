@@ -217,7 +217,6 @@ def search(jobs: list[dict], parsed: dict, limit: int = 20, today: date | None =
             why.insert(0, "추천 슬롯")
         if same_area:
             score += 40
-            why.insert(0, f"같은 {district.split()[-1]}")
         elif distance is not None:
             if distance <= 2:
                 score += 34
@@ -229,7 +228,6 @@ def search(jobs: list[dict], parsed: dict, limit: int = 20, today: date | None =
                 score += 10
             else:
                 score += 2
-            why.insert(0, f"약 {geo.distance_label(distance)}")
 
         enriched = dict(job)
         enriched["work_kind"] = kind
