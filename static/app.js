@@ -113,7 +113,9 @@
 
   function readSaved() {
     const v = readJSON(SAVED_KEY, []);
-    return Array.isArray(v) ? v : [];
+    if (!Array.isArray(v)) return [];
+    // 예전 형식(href 없음)으로 저장된 항목은 원문으로 갈 수 없어 정리한다.
+    return v.filter((x) => x && x.id && x.href && x.href !== "#");
   }
 
   function toggleSaved(job, btn) {
