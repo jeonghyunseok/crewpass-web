@@ -588,16 +588,18 @@
         _why: (j.why || []).slice(0, 3)
       }));
       const notesBox = $("notes");
-      const notesHtml = (data.relaxed || []).map((n) => `<p class="relaxed">${esc(n)}</p>`).join("");
-      if (!shown.length && localShown && localShown.length) {
-        if (notesBox) notesBox.innerHTML = notesHtml + `<p class="relaxed">실시간 서버에는 이 조건 공고가 아직 없어 저장된 공고를 보여드려요.</p>`;
-        markLive(false);
-        return;
+      let notesHtml = (data.relaxed || []).map((n) => `<p class="relaxed">${esc(n)}</p>`).join("");
+      // 서버에 아직 안 들어온 공공 공고는 저장된 JSON 것으로 보충한다(중복 제외).
+      const seen = new Set(shown.map((j) => j.id));
+      const extras = (localShown || []).filter((j) => !seen.has(j.id));
+      const merged = shown.concat(extras).slice(0, 30);
+      if (!shown.length && extras.length) {
+        notesHtml += `<p class="relaxed">실시간 서버에는 이 조건 공고가 아직 없어 저장된 공고를 함께 보여드려요.</p>`;
       }
-      paintJobs(shown);
+      paintJobs(merged);
       if (notesBox) notesBox.innerHTML = notesHtml;
       paintUnderstand(data, parseFloat(radius));
-      markLive(true);
+      markLive(shown.length > 0);
     } catch (e) {
       const notesBox = $("notes");
       if (notesBox) notesBox.innerHTML += `<p class="relaxed">실시간 서버에 연결하지 못해 저장된 공고로 보여드려요.</p>`;
