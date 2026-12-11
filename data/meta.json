@@ -1,0 +1,36 @@
+{
+ "generated_at": "2026-12-12T02:32:18+09:00",
+ "count": 688,
+ "daily": 381,
+ "short": 4,
+ "inbound": 0,
+ "sido": {
+  "경기": 196,
+  "대전": 11,
+  "충남": 42,
+  "충북": 35,
+  "경남": 99,
+  "울산": 28,
+  "전북": 35,
+  "인천": 24,
+  "전남": 51,
+  "경북": 55,
+  "부산": 23,
+  "서울": 55,
+  "대구": 15,
+  "세종": 5,
+  "강원": 11,
+  "제주": 3
+ },
+ "sido_count": 16,
+ "min_wage_2026": 10320,
+ "min_daily_8h": 82560,
+ "daily_deduction": 150000,
+ "sources": [
+  "eum",
+  "inbound",
+  "sample"
+ ],
+ "base_path": "/crewpass-web",
+ "billing_enabled": false
+}

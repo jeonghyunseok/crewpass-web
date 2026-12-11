@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>무료 소장 툴 — 크루패스</title>
+  <meta name="description" content="내 위치나 지역·역 이름으로 반경 안의 건설 일용 일자리를 찾아 출처·원문 링크와 함께 보여줍니다. 전국 17개 시·도.">
+  <link rel="stylesheet" href="/crewpass-web/static/style.css?v=202612120232">
+  <link rel="canonical" href="/crewpass-web/">
+  <meta property="og:title" content="크루패스 — 내 근처 건설 일용">
+  <meta property="og:description" content="내 위치·지역 기준으로 반경 안의 건설 일용 현장을 찾아 출처·원문 링크와 함께 보여줍니다.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#111214">
+</head>
+<body>
+<header class="site">
+  <div class="wrap site-inner">
+    <a class="logo" href="/crewpass-web/index.html"><span class="logo-mark">C</span>크루패스</a>
+    <nav class="top">
+      <a href="/crewpass-web/index.html" class="">일자리</a>
+      <a href="/crewpass-web/tool.html" class="active">소장 툴</a>
+      <a href="/crewpass-web/developers.html" class=" hide-sm">AI 연결</a>
+      <a href="/crewpass-web/legal.html" class=" hide-sm">수집 기준</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  
+<div class="wrap">
+  <p class="eyebrow">소장·반장 무료 툴</p>
+  <h1 style="font-size:clamp(26px,4vw,36px);letter-spacing:-.8px;margin:0 0 6px;">카톡 구인글, 붙여넣으면 끝</h1>
+  <p style="color:#6b7280;margin:0 0 12px;">구인 카드 · 출역 체크표 · 공수·노임표 · 지급 명세서를 바로 만들어 드려요. 올릴지는 직접 정하세요.</p>
+
+  <div class="api-bar" data-api-bar hidden></div>
+
+  <div class="tool-grid">
+    <section class="panel no-print">
+      <div class="panel-head">
+        <h2>1. 구인글 붙여넣기</h2>
+        <span class="hint">카톡·밴드 그대로</span>
+      </div>
+      <div class="panel-body">
+        <textarea class="paste" id="raw" spellcheck="false">12/14(월) 하남 미사 형틀 4명 구함
+일당 19만원 / 06:30 미사역 3번 출구 집합
+준비물: 안전화, 헬멧, 장갑
+현장: 미사강변 3공구
+연락 010-2481-7730</textarea>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn" id="build">카드 만들기</button>
+          <button class="btn ghost small" id="sampleBtn" type="button">예시 넣기</button>
+          <button class="btn ghost small" id="clearBtn" type="button">지우기</button>
+        </div>
+        <div class="field">
+          <label for="poster">올린 곳 (선택)</label>
+          <input id="poster" placeholder="예: 미사 대성인력" autocomplete="off">
+        </div>
+        <div id="parseInfo" class="out"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="resultPanel">
+      <div class="panel-head">
+        <h2>2. 결과</h2>
+        <span class="hint" id="resultHint">아직 비어 있어요</span>
+      </div>
+      <div class="panel-body">
+        <div class="tabs no-print" role="tablist">
+          <button class="on" data-tab="card" role="tab">공유 카드</button>
+          <button data-tab="check" role="tab">출역 체크표</button>
+          <button data-tab="pay" role="tab">공수·노임표</button>
+          <button data-tab="receipt" role="tab">지급 명세서</button>
+        </div>
+
+        <div class="out tabpane" id="pane-card">
+          <div class="card-preview" id="cardText">왼쪽에 구인글을 붙여넣고 <b>카드 만들기</b>를 눌러 주세요.</div>
+          <div class="tax-box" id="taxBox" hidden>
+            <div class="big" id="taxNet">-</div>
+            <div class="small">일당 기준 예상 세후 실수령액 (일용근로소득)</div>
+            <div class="tax-rows">
+              <span>일당 <b id="taxPay">-</b></span>
+              <span>소득세 <b id="taxIncome">-</b></span>
+              <span>지방소득세 <b id="taxLocal">-</b></span>
+              <span>공제율 <b id="taxRate">-</b></span>
+            </div>
+          </div>
+          <div class="row no-print" style="margin-top:12px;">
+            <button class="btn small ghost" id="copyCard">텍스트 복사</button>
+            <button class="btn small ghost" id="pngCard">카드 이미지 저장</button>
+            <span class="spacer"></span>
+            <span style="color:#6b7280;font-size:12.5px;">카톡방에 그대로 붙여넣기</span>
+          </div>
+          <canvas id="cardCanvas" width="1080" height="1350" class="no-print" style="display:none;width:100%;max-width:420px;border-radius:14px;border:1px solid #e6e8ec;margin-top:12px;"></canvas>
+        </div>
+
+        <div class="out tabpane" id="pane-check" hidden>
+          <table class="mini" id="checkTable"><tbody><tr><td>아직 없음</td></tr></tbody></table>
+          <div class="row no-print" style="margin-top:12px;">
+            <button class="btn small ghost" id="printCheck">인쇄</button>
+            <button class="btn small ghost" id="copyCheck">체크표 복사</button>
+            <span style="color:#6b7280;font-size:12.5px;">현장에서 이름·서명만 받으면 됩니다</span>
+          </div>
+        </div>
+
+        <div class="out tabpane" id="pane-pay" hidden>
+          <div style="overflow-x:auto;">
+            <table class="mini" id="payTable"><tbody><tr><td>아직 없음</td></tr></tbody></table>
+          </div>
+          <p class="notice plain" id="payNote"></p>
+          <div class="row no-print" style="margin-top:8px;">
+            <button class="btn small ghost" id="printPay">인쇄</button>
+          </div>
+        </div>
+
+        <div class="out tabpane" id="pane-receipt" hidden>
+          <pre class="receipt" id="receiptText">아직 없음</pre>
+          <div class="row no-print" style="margin-top:12px;">
+            <button class="btn small ghost" id="copyReceipt">명세서 복사</button>
+            <button class="btn small ghost" id="printReceipt">인쇄</button>
+            <span style="color:#6b7280;font-size:12.5px;">공수·노임표에서 계산한 값을 그대로 담아요</span>
+          </div>
+        </div>
+
+        <form id="publishBox" class="consent no-print" hidden>
+          <label>
+            <input type="checkbox" id="consent">
+            <span>이 공고를 크루패스 공개 보드에 올려도 됩니다.</span>
+          </label>
+          <p>동의하면 근로자 검색에 <b>인력소 등록</b>으로 바로 노출됩니다. 연락처가 그대로 보이고, 언제든 내릴 수 있어요.</p>
+          <div class="fields2">
+            <div class="field"><label for="f-title">제목</label><input id="f-title" data-key="title"></div>
+            <div class="field"><label for="f-region">지역</label><input id="f-region" data-key="region"></div>
+            <div class="field"><label for="f-trade">공종</label>
+              <select id="f-trade" data-key="trade">
+                <option value="철근">철근</option><option value="형틀">형틀·목공</option><option value="콘크리트">콘크리트</option><option value="방수">방수</option><option value="타일">타일</option><option value="조적">조적</option><option value="미장">미장</option><option value="도장">도장·도배</option><option value="설비">설비·배관</option><option value="전기">전기</option><option value="용접">용접</option><option value="비계">비계</option><option value="신호수">신호수</option><option value="안전">안전관리</option><option value="장비">장비기사</option><option value="보통인부">보통인부</option><option value="미화">미화·청소</option><option value="물류">상하차·물류</option>
+              </select>
+            </div>
+            <div class="field"><label for="f-pay">일당(원)</label><input id="f-pay" data-key="pay" inputmode="numeric"></div>
+            <div class="field"><label for="f-headcount">인원</label><input id="f-headcount" data-key="headcount" inputmode="numeric"></div>
+            <div class="field"><label for="f-contact">연락처</label><input id="f-contact" data-key="contact" inputmode="tel"></div>
+          </div>
+          <div class="field"><label for="f-note">현장 메모 (선택)</label><input id="f-note" placeholder="예: 3공구 정문에서 집합, 주차 가능"></div>
+          <div class="row" style="margin-top:12px;">
+            <button class="btn accent" type="submit" id="publishBtn">공개 보드에 올리기</button>
+            <span class="spacer"></span>
+            <span id="publishStatus" style="font-size:13px;color:#6b7280;"></span>
+          </div>
+        </form>
+        <p class="notice plain no-print" id="staticNote" hidden>
+          카드·출역표·노임표·명세서는 지금도 그대로 만들어 쓸 수 있어요.
+          <b>공개 보드에 올리려면 위의 실시간 서버를 한 번 연결</b>해 주세요. (카드 등록이 실제 DB에 저장되고 근로자가 바로 지원합니다)
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <section style="margin-top:26px;">
+    <div class="section-head"><h2>노임 기준</h2><span>계산표에 자동 반영</span></div>
+    <div class="panel"><div class="panel-body">
+      <p style="margin:0 0 10px;font-size:14px;">
+        2026년 최저임금 <b>시간급 10,320원</b> · 8시간 <b>82,560원</b>.
+        이보다 낮은 일당은 게시되지 않습니다(직업안정법 제25조).
+      </p>
+      <table class="mini">
+        <thead><tr><th>직종</th><th class="num">시중노임(일당)</th><th>직종</th><th class="num">시중노임(일당)</th></tr></thead>
+        <tbody>
+        
+          <tr>
+            <td>보통인부</td><td class="num">172,068</td>
+            <td>형틀목공</td><td class="num">275,790</td>
+          </tr>
+        
+          <tr>
+            <td>철근공</td><td class="num">268,187</td>
+            <td>콘크리트공</td><td class="num">273,540</td>
+          </tr>
+        
+          <tr>
+            <td>방수공</td><td class="num">228,286</td>
+            <td>타일공</td><td class="num">290,939</td>
+          </tr>
+        
+          <tr>
+            <td>미장공</td><td class="num">277,276</td>
+            <td>조적공</td><td class="num">270,807</td>
+          </tr>
+        
+          <tr>
+            <td>도장공</td><td class="num">263,017</td>
+            <td>배관공</td><td class="num">247,897</td>
+          </tr>
+        
+          <tr>
+            <td>용접공</td><td class="num">282,536</td>
+            <td>비계공</td><td class="num">281,939</td>
+          </tr>
+        
+        </tbody>
+      </table>
+      <p style="color:#6b7280;font-size:12.5px;margin:10px 0 0;">
+        출처: 대한건설협회 2026년 상반기 건설업 임금실태조사 (2026-01-01 적용, 1일 8시간)
+      </p>
+    </div></div>
+  </section>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>크루패스 · 전국 건설 일용 연결</span>
+    <span>·</span>
+    <a href="/crewpass-web/legal.html">수집·법적 기준</a>
+    <span>·</span>
+    <a href="/crewpass-web/developers.html">AI 연결</a>
+    <span>·</span>
+    <a href="/crewpass-web/llms.txt">llms.txt</a>
+    <span>·</span>
+    <span>공고 원문과 출처는 각 카드에 표시</span>
+  </div>
+</footer>
+<script>window.CREWPASS_STATIC=true;window.CREWPASS_BASE="/crewpass-web";</script>
+<script src="/crewpass-web/static/api.js?v=202612120232"></script>
+<script src="/crewpass-web/static/app.js?v=202612120232"></script>
+
+<script>
+  window.CREWPASS_TOOL_SAMPLE = "12/14(\uc6d4) \ud558\ub0a8 \ubbf8\uc0ac \ud615\ud2c0 4\uba85 \uad6c\ud568\n\uc77c\ub2f9 19\ub9cc\uc6d0 / 06:30 \ubbf8\uc0ac\uc5ed 3\ubc88 \ucd9c\uad6c \uc9d1\ud569\n\uc900\ube44\ubb3c: \uc548\uc804\ud654, \ud5ec\uba67, \uc7a5\uac11\n\ud604\uc7a5: \ubbf8\uc0ac\uac15\ubcc0 3\uacf5\uad6c\n\uc5f0\ub77d 010-2481-7730";
+  window.CREWPASS_MIN_WAGE = 10320;
+  window.CREWPASS_WAGES = {"H/W\uc2dc\ud5d8\uc0ac": 393090, "S/W\uc2dc\ud5d8\uc0ac *": 446358, "\uac74\uc124\uae30\uacc4\uc6b4\uc804\uc0ac": 283297, "\uac74\uc124\uae30\uacc4\uc870\uc7a5 *": 210909, "\uac74\ucd95\ubaa9\uacf5": 277642, "\uacac\ucd9c\uacf5": 250903, "\uacc4\uc7a5\uacf5": 319449, "\uace0\uae09\ud488\uc9c8\uad00\ub9ac\uae30\uc220\uc778 *": 220394, "\uace0\uae09\ud488\uc9c8\uad00\ub9ac\uc6d0 *": 197788, "\uace0\uc555\ucf00\uc774\ube14\uc804\uacf5": 373640, "\uad11\ucf00\uc774\ube14\uc124\uce58\uc0ac": 471349, "\uad50\ud1b5\uc815\ub9ac\uc6d0": 173784, "\uada4\ub3c4\uacf5 *": 218933, "\uae30\uacc4\uc124\ube44\uacf5": 241698, "\ub0b4\uc120\uc804\uacf5": 273676, "\ub0b4\uc7a5\uacf5": 256883, "\ub355\ud2b8\uacf5": 202472, "\ub3c4\ubc30\uacf5": 227614, "\ub3c4\uc7a5\uacf5": 263017, "\ubb34\uc120\uc548\ud14c\ub098\uacf5": 356809, "\ubbf8\uc7a5\uacf5": 277276, "\ubc29\uc218\uacf5": 228286, "\ubc30\uad00\uacf5": 247897, "\ubc30\uad00\uacf5(\uc218\ub3c4)": 262580, "\ubc30\uc804\uc804\uacf5": 414968, "\ubc30\uc804\ud65c\uc120\uc804\uacf5": 562439, "\ubc8c\ubaa9\ubd80 *": 253243, "\ubcc0\uc804\uc804\uacf5": 485075, "\ubcf4\ub9c1\uacf5 *": 232562, "\ubcf4\uc628\uacf5": 217012, "\ubcf4\uc77c\ub7ec\uacf5 *": 240120, "\ubcf4\ud1b5\uc778\ubd80": 172068, "\ube44\uacc4\uacf5": 281939, "\ube44\ud30c\uad34\uc2dc\ud5d8\uacf5": 214553, "\uc11d\uacf5": 268908, "\uc11d\uba74\ud574\uccb4\uacf5 *": 204181, "\uc1a1\uc804\uc804\uacf5": 638460, "\uc1a1\uc804\ud65c\uc120\uc804\uacf5": 675173, "\uc6a9\uc811\uacf5": 282536, "\uc6d0\uc790\ub825\uae30\uacc4\uc124\uce58\uacf5": 229770, "\uc6d0\uc790\ub825\uc6a9\uc811\uacf5": 217203, "\uc6d0\uc790\ub825\ud488\uc9c8\uad00\ub9ac\uc0ac": 285759, "\uc6d0\uc790\ub825\ud50c\ub79c\ud2b8\uc804\uacf5": 221727, "\uc704\uc0dd\uacf5": 218908, "\uc720\ub9ac\uacf5": 253539, "\uc778\ub825\uc6b4\ubc18\uacf5 *": 180193, "\uc77c\ubc18\uae30\uacc4\uc6b4\uc804\uc0ac *": 173995, "\uc791\uc5c5\ubc18\uc7a5": 215907, "\uc7a0\uc218\ubd80": 387342, "\uc800\uc555\ucf00\uc774\ube14\uc804\uacf5": 304156, "\uc804\uae30\uacf5\uc0ac\uae30\uc0ac": 335319, "\uc804\uae30\uacf5\uc0ac\uc0b0\uc5c5\uae30\uc0ac": 294135, "\uc804\ucca0\uc804\uacf5": 426714, "\uc81c\ub3c4\uc0ac": 237324, "\uc81c\ucca0\ucd95\ub85c\uacf5 *": 362985, "\uc870\uacbd\uacf5": 235204, "\uc870\ub825\uacf5": 179028, "\uc870\uc801\uacf5": 270807, "\uc904\ub208\uacf5": 211653, "\uc911\uae09\ud488\uc9c8\uad00\ub9ac\uae30\uc220\uc778": 192523, "\uc911\uae09\ud488\uc9c8\uad00\ub9ac\uc6d0 *": 177841, "\uc9c0\ubd95\uc787\uae30\uacf5": 233250, "\uc9c0\uc801\uae30\ub2a5\uc0ac": 178874, "\uc9c0\uc801\uae30\uc0ac": 275711, "\uc9c0\uc801\uc0b0\uc5c5\uae30\uc0ac": 245000, "\ucc29\uc554\uacf5": 222306, "\ucc3d\ud638\uacf5": 247188, "\ucca0\uac70\uacf5": 266743, "\ucca0\uace8\uacf5": 252641, "\ucca0\uacf5": 239808, "\ucca0\uadfc\uacf5": 268187, "\ucca0\ub3c4\uc2e0\ud638\uacf5": 310041, "\ucca0\ud310\uacf5": 221481, "\ucd08\uae09\ud488\uc9c8\uad00\ub9ac\uae30\uc220\uc778": 167155, "\ucd08\uae09\ud488\uc9c8\uad00\ub9ac\uc6d0": 149081, "\ucf54\ud0b9\uacf5": 209131, "\ucf58\ud06c\ub9ac\ud2b8\uacf5": 273540, "\ud0c0\uc77c\uacf5": 290939, "\ud1b5\uc2e0\uad00\ub828\uae30\ub2a5\uc0ac": 249822, "\ud1b5\uc2e0\uad00\ub828\uae30\uc0ac": 320449, "\ud1b5\uc2e0\uad00\ub828\uc0b0\uc5c5\uae30\uc0ac": 304509, "\ud1b5\uc2e0\ub0b4\uc120\uacf5": 284880, "\ud1b5\uc2e0\uc124\ube44\uacf5": 315528, "\ud1b5\uc2e0\uc678\uc120\uacf5": 408942, "\ud1b5\uc2e0\ucf00\uc774\ube14\uacf5": 436224, "\ud2b9\uace0\uc555\ucf00\uc774\ube14\uc804\uacf5": 440616, "\ud2b9\uae09\ud488\uc9c8\uad00\ub9ac\uae30\uc220\uc778 *": 271869, "\ud2b9\uae09\ud488\uc9c8\uad00\ub9ac\uc6d0 *": 199588, "\ud2b9\ubcc4\uc778\ubd80": 226122, "\ud2b9\uc218\ud654\uacf5 *": 324326, "\ud310\ub12c\uc870\ub9bd\uacf5": 243121, "\ud3ec\uc124\uacf5 *": 221015, "\ud3ec\uc7a5\uacf5": 273308, "\ud50c\ub79c\ud2b8\uacc4\uc7a5\uacf5": 204377, "\ud50c\ub79c\ud2b8\uae30\uacc4\uc124\uce58\uacf5": 230376, "\ud50c\ub79c\ud2b8\ubc30\uad00\uacf5": 320480, "\ud50c\ub79c\ud2b8\ubcf4\uc628\uacf5": 250140, "\ud50c\ub79c\ud2b8\uc6a9\uc811\uacf5": 292640, "\ud50c\ub79c\ud2b8\uc804\uacf5": 269759, "\ud50c\ub79c\ud2b8\uc81c\uad00\uacf5": 266029, "\ud50c\ub79c\ud2b8\ucf00\uc774\ube14\uc804\uacf5": 264269, "\ud50c\ub79c\ud2b8\ud2b9\ubcc4\uc778\ubd80": 213074, "\ud50c\ub85c\uc5b4\ub9c1\ub9c8\ub8e8\uc2dc\uacf5\uacf5 *": 257561, "\ud55c\uc2dd\ub2e8\uccad\uacf5\ud3b8\uc218 *": 286887, "\ud55c\uc2dd\ubaa9\uacf5 *": 342273, "\ud55c\uc2dd\ubaa9\uacf5\uc870\uacf5 *": 243009, "\ud55c\uc2dd\ubbf8\uc7a5\uacf5": 321230, "\ud55c\uc2dd\ubbf8\uc7a5\uacf5\uc870\uacf5 *": 250000, "\ud55c\uc2dd\uc11d\uacf5 *": 386079, "\ud55c\uc2dd\uc11d\uacf5\uc870\uacf5 *": 321250, "\ud55c\uc2dd\uc640\uacf5": 333250, "\ud55c\uc2dd\uc640\uacf5\uc870\uacf5 *": 278180, "\ud560\uc11d\uacf5": 241932, "\ud615\ud2c0\ubaa9\uacf5": 275790, "\ud654\uacf5 *": 322920, "\ud654\ubb3c\ucc28\uc6b4\uc804\uc0ac": 238936, "\ud654\uc57d\ucde8\uae09\uacf5": 272448, "\ud759\ub9c9\uc774\uacf5": 275072};
+</script>
+<script src="/crewpass-web/static/tool.js?v=202612120232"></script>
+
+</body>
+</html>

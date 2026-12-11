@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jeonghyunseok.github.io/crewpass-web/sitemap.xml
+# 공고 원문은 각 카드의 source_url 로 연결합니다. 전문 복제는 허용하지 않습니다.

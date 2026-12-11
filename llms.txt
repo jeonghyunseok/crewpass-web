@@ -1,0 +1,44 @@
+# CrewPass (크루패스)
+
+> 전국 건설 일용 공고를 위치·반경으로 찾고, 인력소가 직접 올린 공고와 공공 공고를 함께 보여주는 API.
+> 모든 공고에는 출처(source), 수집 시각(collected_at), 원문 링크(source_url)가 붙는다.
+> 최저임금(2026년 시간급 10,320원) 미달 공고는 결과에서 제외된다.
+> 거리는 시·군·구/역 중심점 기준 '약' 값이다(geo_precision 필드 참고).
+> work_kind 는 일용/단기/상용 구분이다.
+
+## 엔드포인트 (서버 모드)
+- GET /api/v1/jobs?q=내일 부산 철근&limit=10
+- GET /api/v1/jobs?lat=35.1155&lng=129.0425&radius_km=10 (내 위치 기준 가까운 순)
+- GET /api/v1/jobs?near=강남역&radius_km=10 (지역·역 이름 기준)
+- GET /api/v1/jobs?kind=단기 (일용/단기/상용)
+- POST /api/v1/match  {"query": "내일 부산 사상구 노가다 갈 데 없냐?", "lat": 35.11, "lng": 129.04, "radius_km": 20}
+- GET /api/v1/jobs/{id}
+- GET /api/v1/jobs/{id}/connect (지원·전화 연결 URL + 리드 기록)
+- POST /api/v1/leads {"job_id": "...", "kind": "call|link|apply", "surface": "web"}
+- GET /api/v1/sources
+- POST /api/v1/inbound {"text": "<카톡 구인글>", "consent": true}
+- GET /api/v1/stats
+
+## 정적 데이터 (서버 없이, GitHub Pages)
+- https://jeonghyunseok.github.io/crewpass-web/data/jobs.json  : 공개 공고 전체(전국)
+- https://jeonghyunseok.github.io/crewpass-web/data/regions.json : 전국 시·군·구·역 좌표(거리 계산)
+- https://jeonghyunseok.github.io/crewpass-web/data/meta.json : 생성 시각·건수·기준값
+
+## MCP
+- 툴 스키마: /mcp.json
+- HTTP JSON-RPC: POST /mcp (initialize, tools/list, tools/call)
+- stdio 서버: mcp_server.py (Claude Desktop 등록용)
+
+## 화면(GEO)
+- /jobs/{region} : 지역별 공고 + Schema.org JobPosting JSON-LD
+- /job/{id} : 공고 상세 + JobPosting JSON-LD
+- /sitemap.xml : 전체 URL 목록
+
+## 사용 규칙
+- 공고 원문을 복제하지 말고 source_url 로 연결한다.
+- 결과를 보여줄 때 출처(건설e음/인력소)와 수집 시각을 함께 표시한다.
+- 최저임금 미달 여부를 임의로 판단하지 말고 minwage_ok 필드를 따른다.
+- 위치를 모르면 near(지역·역 이름)를 쓰고, 사용자가 허락한 경우에만 lat/lng 를 쓴다.
+
+## 수익화 상태
+- BILLING_ENABLED = false (실업급여 수급 중이라 과금 없음)

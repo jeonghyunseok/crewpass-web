@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>크루패스 — 내 근처 건설 일용, 한 줄로 찾기</title>
+  <meta name="description" content="내 위치나 지역·역 이름으로 반경 안의 건설 일용 일자리를 찾아 출처·원문 링크와 함께 보여줍니다. 전국 17개 시·도.">
+  <link rel="stylesheet" href="/crewpass-web/static/style.css?v=202612120232">
+  <link rel="canonical" href="/crewpass-web/">
+  <meta property="og:title" content="크루패스 — 내 근처 건설 일용">
+  <meta property="og:description" content="내 위치·지역 기준으로 반경 안의 건설 일용 현장을 찾아 출처·원문 링크와 함께 보여줍니다.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#111214">
+</head>
+<body>
+<header class="site">
+  <div class="wrap site-inner">
+    <a class="logo" href="/crewpass-web/index.html"><span class="logo-mark">C</span>크루패스</a>
+    <nav class="top">
+      <a href="/crewpass-web/index.html" class="active">일자리</a>
+      <a href="/crewpass-web/tool.html" class="">소장 툴</a>
+      <a href="/crewpass-web/developers.html" class=" hide-sm">AI 연결</a>
+      <a href="/crewpass-web/legal.html" class=" hide-sm">수집 기준</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  
+<div class="wrap-narrow">
+  <p class="eyebrow">전국 건설 일용 · 내 위치·지역 기준</p>
+  <h1 class="hero-title">내 근처 노가다 자리,<br>한 줄로 찾기</h1>
+  <p class="hero-sub">서울·부산·대구·광주·수원·창원… 전국 어디서든 물어보면 갈 수 있는 현장을 찾아 드려요. 출처와 원문 링크는 항상 같이.</p>
+
+  <form class="ask" action="/crewpass-web/index.html" method="get" role="search" id="askForm">
+    <input name="q" value="전국 일용" placeholder="예) 내일 하남 철근 일당 18만" autocomplete="off" aria-label="일자리 질문" inputmode="search">
+    
+    
+    <button type="submit">찾기</button>
+  </form>
+
+  <div class="chips quick">
+    <button class="chip geo" type="button" id="geoBtn">📍 내 위치로 찾기</button>
+    <a class="chip" href="/crewpass-web/index.html?q=%EB%82%B4%EC%9D%BC%20%EC%9D%BC%EC%9A%A9">내일 일용</a>
+    <a class="chip" href="/crewpass-web/index.html?q=%EC%B2%A0%EA%B7%BC">철근</a>
+    <a class="chip" href="/crewpass-web/index.html?q=%EC%9D%BC%EB%8B%B9%2018%EB%A7%8C%20%EC%9D%B4%EC%83%81">일당 18만+</a>
+    <a class="chip" href="/crewpass-web/index.html?near=부산역&radius=20">부산역 20km</a>
+    <a class="chip" href="/crewpass-web/index.html?near=강남역&radius=10">강남역 10km</a>
+    <a class="chip" href="/crewpass-web/index.html?near=하남&radius=20">하남</a>
+    <a class="chip" href="/crewpass-web/index.html?near=수원&radius=20">수원</a>
+    <a class="chip" href="/crewpass-web/index.html?near=창원&radius=20">창원</a>
+  </div>
+
+  <div class="chips recent" id="recentRow" hidden>
+    <span class="recent-label">최근 검색</span>
+    <span id="recentChips"></span>
+    <button type="button" class="chip-clear" id="recentClear">지우기</button>
+  </div>
+
+  <form class="geo" action="/crewpass-web/index.html" method="get" id="geoForm">
+    
+    <input name="near" value="" placeholder="지역·역 이름 (미사역, 부산역, 수원…)" aria-label="기준 지역">
+    <select name="radius" aria-label="반경">
+      
+      <option value="5" >5km</option>
+      <option value="10" >10km</option>
+      <option value="20" selected>20km</option>
+      <option value="30" >30km</option>
+      <option value="50" >50km</option>
+    </select>
+    <button type="submit">이 근처</button>
+    <input type="hidden" name="lat" id="latInput">
+    <input type="hidden" name="lng" id="lngInput">
+  </form>
+  <p class="geo-note" id="geoNote" hidden></p>
+
+  <div class="understand" id="understand" >
+    <span class="label">이렇게 이해했어요</span>
+    <span class="pill ok" id="liveBadge" hidden>실시간</span>
+    <span id="understandText">일용만</span>
+    <span id="understandAnchor"></span>
+    <span class="count" id="understandCount">· 30건</span>
+  </div>
+  <div id="notes">
+  
+  </div>
+  
+
+  <div id="results">
+  
+    <ul class="jobs" id="jobList"></ul>
+    <div class="empty" id="emptyState" hidden>
+      <strong>이 조건엔 지금 없어요</strong>
+      조건을 조금 넓히거나 지역을 바꿔 보세요. 새 공고는 인력소 등록으로 계속 들어옵니다.
+      <div class="empty-links">
+        <a href="/crewpass-web/index.html?q=%EC%9D%BC%EC%9A%A9">전국 일용 전체 보기</a>
+        <a href="/crewpass-web/tool.html">공고 올리기(소장)</a>
+      </div>
+    </div>
+  
+  </div>
+
+  <section id="savedBox" hidden>
+    <div class="section-head"><h2>관심 현장</h2><span>저장한 공고는 이 브라우저에만 남아요</span></div>
+    <ul class="jobs" id="savedList"></ul>
+  </section>
+
+  <div class="stats-strip">
+    <span><span class="dot"></span>공개 공고 <b>688</b>건</span>
+    <span>일용 <b>381</b>건</span>
+    <span>단기 <b>4</b>건</span>
+    <span>시·도 <b>16</b>곳</span>
+    <span>인력소 등록 <b>0</b>건</span>
+    <span>최근 수집 12-12 02:32</span>
+  </div>
+
+  <div class="cta">
+    <div>
+      <h3>소장님이세요?</h3>
+      <p>카톡 구인글 붙여넣으면 구인 카드·출역표·노임표를 무료로 만들어 드려요.</p>
+    </div>
+    <a href="/crewpass-web/tool.html">무료로 만들기</a>
+  </div>
+
+  <div class="api-bar" data-api-bar hidden></div>
+</div>
+
+<div class="modal" id="applyModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="applyTitle">
+    <button type="button" class="modal-close" id="applyClose" aria-label="닫기">×</button>
+    <h2 id="applyTitle">바로 출역 지원</h2>
+    <p class="job-line" id="applyJobLine"></p>
+    <form id="applyForm">
+      <input type="hidden" id="applyJobId">
+      <div class="fields2">
+        <div class="field"><label for="applyName">이름</label><input id="applyName" required maxlength="40" autocomplete="name"></div>
+        <div class="field"><label for="applyPhone">연락처</label><input id="applyPhone" required inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"></div>
+        <div class="field"><label for="applyTrade">가능 공종</label><input id="applyTrade" maxlength="40" placeholder="예: 형틀, 보통인부"></div>
+        <div class="field"><label for="applyDate">출역 가능일</label><input id="applyDate" type="date"></div>
+      </div>
+      <div class="field"><label for="applyMemo">소장님께 전할 말</label><input id="applyMemo" maxlength="120" placeholder="예: 차량 있음, 6시 30분 도착 가능"></div>
+      <div class="row" style="margin-top:14px;align-items:center;">
+        <button class="btn accent" type="submit" id="applySubmit">지원 접수</button>
+        <span class="spacer"></span>
+        <span class="api-msg" style="flex:0 1 auto;margin:0;">이름·연락처가 소장님께 전달됩니다</span>
+      </div>
+      <p class="apply-status" id="applyStatus"></p>
+    </form>
+  </div>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>크루패스 · 전국 건설 일용 연결</span>
+    <span>·</span>
+    <a href="/crewpass-web/legal.html">수집·법적 기준</a>
+    <span>·</span>
+    <a href="/crewpass-web/developers.html">AI 연결</a>
+    <span>·</span>
+    <a href="/crewpass-web/llms.txt">llms.txt</a>
+    <span>·</span>
+    <span>공고 원문과 출처는 각 카드에 표시</span>
+  </div>
+</footer>
+<script>window.CREWPASS_STATIC=true;window.CREWPASS_BASE="/crewpass-web";</script>
+<script src="/crewpass-web/static/api.js?v=202612120232"></script>
+<script src="/crewpass-web/static/app.js?v=202612120232"></script>
+
+</body>
+</html>
