@@ -1,0 +1,25 @@
+{
+  "name": "crewpass-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "크루패스(CrewPass) 실시간 백엔드 — Cloudflare Workers + D1 (공고 저장 · 실시간 출역 지원 · 리드 · MCP)",
+  "scripts": {
+    "test": "node test/run.mjs",
+    "regions": "node scripts/build-regions.mjs",
+    "seed": "node scripts/make-seed.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 execute crewpass-db --local --file=./schema.sql",
+    "db:remote": "wrangler d1 execute crewpass-db --remote --file=./schema.sql",
+    "seed:local": "wrangler d1 execute crewpass-db --local --file=./seed.sql",
+    "seed:remote": "wrangler d1 execute crewpass-db --remote --file=./seed.sql",
+    "push:jobs": "node scripts/push-jobs.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

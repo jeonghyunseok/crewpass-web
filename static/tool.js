@@ -5,6 +5,8 @@
   const $ = (id) => document.getElementById(id);
   const STATIC = !!window.CREWPASS_STATIC;
   const BASE = (window.CREWPASS_BASE || "").replace(/\/$/, "");
+  // 실시간 서버(Cloudflare Workers + D1)가 연결돼 있으면 공개 게시가 실제 DB에 저장된다.
+  const apiClient = () => (window.CrewPassAPI && window.CrewPassAPI.enabled() ? window.CrewPassAPI : null);
   const state = { parsed: null, card: "", checklist: [], payroll: null, receipt: "", tax: null };
 
   const fmt = (n) => (n || n === 0 ? Number(n).toLocaleString("ko-KR") : "-");
@@ -338,14 +340,15 @@
 
     $("receiptText").textContent = state.receipt;
 
-    if (!STATIC) {
-      ["title", "region", "trade", "pay", "headcount", "contact"].forEach((key) => {
-        const el = $("f-" + key);
-        if (!el) return;
-        if (el.value === "" || el.dataset.auto === "1") { el.value = p[key] == null ? "" : p[key]; el.dataset.auto = "1"; }
-      });
-      $("publishBox").hidden = false;
-    }
+    ["title", "region", "trade", "pay", "headcount", "contact"].forEach((key) => {
+      const el = $("f-" + key);
+      if (!el) return;
+      if (el.value === "" || el.dataset.auto === "1") { el.value = p[key] == null ? "" : p[key]; el.dataset.auto = "1"; }
+    });
+    const publishBoxEl = $("publishBox");
+    if (publishBoxEl) publishBoxEl.hidden = false;
+    const staticNoteEl = $("staticNote");
+    if (staticNoteEl) staticNoteEl.hidden = !!apiClient() || !STATIC;
     drawCard();
   }
 
@@ -524,55 +527,73 @@
   $("printPay").addEventListener("click", () => printPane("pane-pay"));
   $("printReceipt").addEventListener("click", () => printPane("pane-receipt"));
 
-  // ---------------- 공개 게시 (서버 모드) ----------------
-  if (STATIC) {
-    const note = $("staticNote");
-    if (note) note.hidden = false;
-  } else {
-    $("publishBox").addEventListener("submit", async (e) => {
+  // ---------------- 공개 게시 (실시간 서버 또는 Flask 서버) ----------------
+  const publishForm = $("publishBox");
+  if (publishForm) {
+    publishForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const status = $("publishStatus");
       if (!$("consent").checked) { status.textContent = "동의 체크가 필요해요."; return; }
+      const api = apiClient();
+      if (STATIC && !api) { status.textContent = "실시간 서버를 먼저 연결해 주세요. (위 연결 칸)"; return; }
       const p = state.parsed || {};
       const body = {
         text: $("raw").value, consent: true,
         title: $("f-title").value || p.title, region: $("f-region").value || p.region,
         trade: $("f-trade").value || p.trade, pay: $("f-pay").value || p.pay,
         headcount: $("f-headcount").value || p.headcount, contact: $("f-contact").value || p.contact,
-        company: $("poster").value, note: $("f-note").value, pay_type: p.pay_type || "일급"
+        company: $("poster").value, note: $("f-note").value, pay_type: p.pay_type || "일급",
+        work_date: p.work_date, meeting: p.meeting, supplies: p.supplies, poster: $("poster").value
       };
       status.textContent = "올리는 중…";
       $("publishBtn").disabled = true;
+      let data = null;
       try {
-        const res = await fetch("/api/v1/inbound", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-        const data = await res.json();
-        if (!data.ok) { status.innerHTML = `<span style="color:#b4530a">${esc(data.message || "올리지 못했어요.")}</span>`; return; }
-        status.innerHTML = `올렸어요. <a href="${esc(data.search_url)}" style="color:#1f5eff;font-weight:800">검색에서 보기 →</a>
-          <span style="color:#8a909a">· 내리기 코드 ${esc(data.token)}</span>
-          <button type="button" class="btn small ghost" id="sponsorBtn" style="margin-left:8px">상단 추천 켜기</button>`;
-        $("consent").checked = false;
-        const sBtn = $("sponsorBtn");
-        if (sBtn) sBtn.addEventListener("click", async () => {
-          sBtn.disabled = true;
-          try {
+        if (STATIC) {
+          data = await api.post("/api/v1/jobs", body);
+        } else {
+          const res = await fetch("/api/v1/inbound", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+          data = await res.json();
+        }
+      } catch (err) {
+        status.innerHTML = `<span style="color:#b4530a">${esc((err && err.message) || "네트워크 오류로 올리지 못했어요.")}</span>`;
+        $("publishBtn").disabled = false;
+        return;
+      }
+      $("publishBtn").disabled = false;
+      if (!data || !data.ok) {
+        status.innerHTML = `<span style="color:#b4530a">${esc((data && data.message) || "올리지 못했어요.")}</span>`;
+        return;
+      }
+      const code = data.manage_code || data.token || "";
+      const searchUrl = STATIC ? BASE + (data.search_url || "/") : (data.search_url || "/");
+      status.innerHTML = `올렸어요. <a href="${esc(searchUrl)}" style="color:#1f5eff;font-weight:800">검색에서 보기 →</a>
+        <span style="color:#8a909a">· 내리기 코드 <b>${esc(code)}</b> (한 번만 보여드려요)</span>
+        <button type="button" class="btn small ghost" id="sponsorBtn" style="margin-left:8px">상단 추천 켜기</button>`;
+      $("consent").checked = false;
+      const sBtn = $("sponsorBtn");
+      if (sBtn) sBtn.addEventListener("click", async () => {
+        sBtn.disabled = true;
+        try {
+          let result;
+          if (STATIC) {
+            result = await api.post("/api/v1/jobs/" + encodeURIComponent(data.id) + "/sponsor", { manage_code: code, days: 7 });
+          } else {
             const r = await fetch(`/api/v1/inbound/${data.id}/sponsor`, {
               method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ token: data.token, days: 7 })
+              body: JSON.stringify({ token: code, days: 7 })
             });
-            const j = await r.json();
-            sBtn.textContent = j.ok ? "추천 슬롯 켜짐(무료 베타)" : (j.message || "켜지 못했어요");
-          } catch (err) { sBtn.textContent = "켜지 못했어요"; }
-        });
-      } catch (err) {
-        status.textContent = "네트워크 오류로 올리지 못했어요.";
-      } finally {
-        $("publishBtn").disabled = false;
-      }
+            result = await r.json();
+          }
+          sBtn.textContent = result && result.ok ? "추천 슬롯 켜짐(무료 베타)" : ((result && result.message) || "켜지 못했어요");
+        } catch (err) { sBtn.textContent = "켜지 못했어요"; }
+      });
     });
   }
 
   window.CrewPassTool = {
-    localParse, buildCardLocal, payrollLocal, receiptLocal, dailyTax, setRegions: (r) => { REGIONS = r; }
+    localParse, buildCardLocal, payrollLocal, receiptLocal, dailyTax, setRegions: (r) => { REGIONS = r; },
+    apiClient
   };
 
   build();

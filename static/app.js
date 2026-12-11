@@ -6,6 +6,9 @@
   const STATIC = !!window.CREWPASS_STATIC;
   const BASE = (window.CREWPASS_BASE || "").replace(/\/$/, "");
   const $ = (id) => document.getElementById(id);
+  // 실시간 서버(Cloudflare Workers)가 연결돼 있으면 검색·지원 접수를 그쪽으로 한다.
+  const apiClient = () => (window.CrewPassAPI && window.CrewPassAPI.enabled() ? window.CrewPassAPI : null);
+  let LAST_RESULTS = [];
 
   // ---------------------------------------------------------------- 유틸
   const norm = (s) => String(s || "").replace(/\s+/g, "");
@@ -48,6 +51,11 @@
 
   // ---------------------------------------------------------------- 리드 기록
   function logLead(id, kind, surface) {
+    const api = apiClient();
+    if (api) {
+      api.post("/api/v1/leads", { job_id: id, kind: kind || "link", surface: surface || "web" }).catch(() => {});
+      return;
+    }
     if (STATIC) return;
     const payload = JSON.stringify({ job_id: id, kind: kind || "link", surface: surface || "web" });
     try {
@@ -465,6 +473,8 @@
     const apply = job.source === "inbound" && job.contact
       ? `<a href="tel:${String(job.contact).replace(/-/g, "")}" class="apply" data-job-id="${esc(job.id)}" data-kind="call">전화하기 →</a>`
       : `<a href="${esc(job.source_url)}" class="apply" data-job-id="${esc(job.id)}" data-kind="link" target="_blank" rel="noopener noreferrer">원문에서 지원 →</a>`;
+    const instant = apiClient() && (job.apply_mode === "instant" || job.source === "inbound")
+      ? `<button type="button" class="apply instant" data-job-id="${esc(job.id)}">바로 출역 지원</button>` : "";
     const why = job._why && job._why.length ? `<p class="why">${job._why.map((w) => `<span>${esc(w)}</span>`).join("")}</p>` : "";
     return `<li class="job" data-job="${esc(job.id)}">
       <div class="job-top">${badges}<span class="pay">${esc(payText(job))}</span></div>
@@ -475,6 +485,7 @@
       <div class="job-foot">
         <span>${esc(job.source_name || "건설e음")} · ${esc(dt(job.collected_at))} 수집</span>
         ${contact}
+        ${instant}
         <button type="button" class="save" data-id="${esc(job.id)}">☆ 저장</button>
         ${apply}
       </div></li>`;
@@ -512,6 +523,168 @@
     return best;
   }
 
+  // ------------------------------------------------------------- 결과 그리기
+  function paintJobs(shown) {
+    LAST_RESULTS = shown || [];
+    const list = $("jobList"), empty = $("emptyState");
+    if (list) list.innerHTML = LAST_RESULTS.map(jobCard).join("");
+    if (empty) empty.hidden = LAST_RESULTS.length > 0;
+    if (list) list.hidden = LAST_RESULTS.length === 0;
+    const count = $("understandCount");
+    if (count) count.textContent = "· " + LAST_RESULTS.length + "건";
+    const saved = readSaved();
+    document.querySelectorAll("button.save").forEach((btn) => {
+      if (saved.some((x) => x.id === btn.dataset.id)) { btn.textContent = "★ 저장됨"; btn.classList.add("on"); }
+      btn._job = LAST_RESULTS.find((j) => j.id === btn.dataset.id);
+    });
+    document.querySelectorAll("button.apply.instant").forEach((btn) => {
+      btn._job = LAST_RESULTS.find((j) => j.id === btn.dataset.jobId);
+    });
+  }
+
+  function markLive(on) {
+    const badge = $("liveBadge");
+    if (badge) badge.hidden = !on;
+  }
+
+  function paintUnderstand(data, radius) {
+    const box = $("understand");
+    if (!box) return;
+    const text = $("understandText"), anchorEl = $("understandAnchor");
+    if (text && data.summary) text.textContent = data.summary;
+    if (anchorEl) {
+      anchorEl.textContent = data.anchor
+        ? "· " + data.anchor.label + (data.radius_km ? " 기준 " + data.radius_km + "km" : "")
+        : "";
+    }
+    if (radius) {
+      const radiusSel = document.querySelector("form.geo select[name=radius]");
+      if (radiusSel) radiusSel.value = String(Math.round(radius));
+    }
+    box.hidden = false;
+  }
+
+  // 실시간 서버가 연결돼 있으면 그 결과로 화면을 다시 그린다(실패하면 저장된 공고 유지).
+  async function refreshFromApi(localShown) {
+    const api = apiClient();
+    if (!api) return;
+    const params = new URLSearchParams(location.search);
+    const qs = new URLSearchParams();
+    const query = (params.get("q") || "").trim();
+    if (query && query !== "전국 일용") qs.set("q", query);
+    const near = (params.get("near") || "").trim();
+    if (near) qs.set("near", near);
+    const lat = params.get("lat"), lng = params.get("lng");
+    if (lat && lng) { qs.set("lat", lat); qs.set("lng", lng); }
+    const radius = params.get("radius");
+    if (radius) qs.set("radius_km", radius);
+    qs.set("limit", "30");
+    try {
+      const data = await api.get("/api/v1/jobs?" + qs.toString());
+      if (!data || !Array.isArray(data.jobs)) return;
+      const shown = data.jobs.map((j) => Object.assign({}, j, {
+        _distance: j.distance_km == null ? (j.same_area ? 0 : null) : j.distance_km,
+        _same: !!j.same_area,
+        _why: (j.why || []).slice(0, 3)
+      }));
+      const notesBox = $("notes");
+      const notesHtml = (data.relaxed || []).map((n) => `<p class="relaxed">${esc(n)}</p>`).join("");
+      if (!shown.length && localShown && localShown.length) {
+        if (notesBox) notesBox.innerHTML = notesHtml + `<p class="relaxed">실시간 서버에는 이 조건 공고가 아직 없어 저장된 공고를 보여드려요.</p>`;
+        markLive(false);
+        return;
+      }
+      paintJobs(shown);
+      if (notesBox) notesBox.innerHTML = notesHtml;
+      paintUnderstand(data, parseFloat(radius));
+      markLive(true);
+    } catch (e) {
+      const notesBox = $("notes");
+      if (notesBox) notesBox.innerHTML += `<p class="relaxed">실시간 서버에 연결하지 못해 저장된 공고로 보여드려요.</p>`;
+      markLive(false);
+    }
+  }
+
+  // ------------------------------------------------------------- 바로 출역 지원
+  function openApply(job) {
+    const modal = $("applyModal");
+    if (!modal) return;
+    if (!apiClient()) {
+      say("실시간 서버를 먼저 연결해 주세요. (아래 연결 칸)", false);
+      return;
+    }
+    const j = job || {};
+    $("applyJobId").value = j.id || "";
+    $("applyJobLine").textContent = [j.title, j.region, j.pay_text || payText(j), j.work_date ? md(j.work_date) : ""].filter(Boolean).join(" · ");
+    $("applyTrade").value = j.trade_label && j.trade_label !== "기타" ? j.trade_label : "";
+    $("applyDate").value = j.work_date || "";
+    $("applyMemo").value = "";
+    const status = $("applyStatus");
+    if (status) { status.textContent = ""; status.className = "apply-status"; }
+    modal.hidden = false;
+    const name = $("applyName");
+    if (name) name.focus();
+  }
+
+  function closeApply() {
+    const modal = $("applyModal");
+    if (modal) modal.hidden = true;
+  }
+
+  (function bindApply() {
+    const modal = $("applyModal");
+    if (!modal) return;
+    const closeBtn = $("applyClose");
+    if (closeBtn) closeBtn.addEventListener("click", closeApply);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeApply(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeApply(); });
+    const form = $("applyForm");
+    if (form) form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const api = apiClient();
+      const status = $("applyStatus"), submit = $("applySubmit");
+      const body = {
+        job_id: $("applyJobId").value, name: ($("applyName").value || "").trim(),
+        phone: ($("applyPhone").value || "").trim(), trade: ($("applyTrade").value || "").trim(),
+        available_date: $("applyDate").value, memo: ($("applyMemo").value || "").trim(), surface: "web"
+      };
+      if (!api) { if (status) status.textContent = "실시간 서버가 연결되지 않았어요."; return; }
+      if (!body.name || !body.phone) {
+        if (status) { status.className = "apply-status warn"; status.textContent = "이름과 연락처를 적어 주세요."; }
+        return;
+      }
+      if (submit) submit.disabled = true;
+      if (status) { status.className = "apply-status"; status.textContent = "접수 중…"; }
+      try {
+        const data = await api.post("/api/v1/apply", body);
+        const connect = data.connect || {};
+        if (status) {
+          status.className = "apply-status ok";
+          status.innerHTML = `${esc(data.message || "접수됐어요.")}<br><span style="color:#6b7280">접수번호 ${esc(data.lead_id || "")}</span>` +
+            (connect.type === "phone" && connect.contact
+              ? `<br><a href="${esc(connect.tel || "")}" style="color:#1f5eff;font-weight:800">${esc(connect.contact)} 전화하기 →</a>`
+              : (connect.url ? `<br><a href="${esc(connect.url)}" target="_blank" rel="noopener noreferrer" style="color:#1f5eff;font-weight:800">원문에서 지원 →</a>` : ""));
+        }
+        if (submit) submit.textContent = "접수 완료";
+      } catch (err) {
+        if (status) {
+          status.className = "apply-status warn";
+          status.textContent = err && err.message && err.message !== "Failed to fetch" ? err.message : "접수하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+        }
+      } finally {
+        if (submit) submit.disabled = false;
+      }
+    });
+  })();
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest("button.apply.instant");
+    if (!btn) return;
+    e.preventDefault();
+    const job = btn._job || LAST_RESULTS.find((j) => j.id === btn.dataset.id);
+    openApply(job || { id: btn.dataset.id });
+  });
+
   function renderStatic() {
     const params = new URLSearchParams(location.search);
     let q = (params.get("q") || "").trim();
@@ -539,10 +712,7 @@
     }
     const shown = results.slice(0, 30);
 
-    const list = $("jobList"), empty = $("emptyState");
-    if (list) list.innerHTML = shown.map(jobCard).join("");
-    if (empty) empty.hidden = shown.length > 0;
-    if (list) list.hidden = shown.length === 0;
+    paintJobs(shown);
 
     const radiusSel = document.querySelector('form.geo select[name=radius]');
     if (radiusSel && radius) radiusSel.value = String(Math.round(radius));
@@ -563,15 +733,10 @@
     if (notesBox) notesBox.innerHTML = notes.map((n) => `<p class="relaxed">${esc(n)}</p>`).join("") +
       (anchor && !shown.length ? `<p class="relaxed">반경 ${radius}km 안에 맞는 공고가 없어요. 반경을 넓혀 보세요.</p>` : "");
 
-    // 저장 버튼 상태
-    const saved = readSaved();
-    document.querySelectorAll("button.save").forEach((btn) => {
-      if (saved.some((x) => x.id === btn.dataset.id)) { btn.textContent = "★ 저장됨"; btn.classList.add("on"); }
-    });
-    document.querySelectorAll("button.save").forEach((btn) => {
-      btn._job = shown.find((j) => j.id === btn.dataset.id);
-    });
     rememberSearch();
+
+    // 실시간 서버가 연결돼 있으면 실제 D1 결과로 새로 그린다.
+    if (apiClient()) refreshFromApi(shown);
   }
 
   async function boot() {

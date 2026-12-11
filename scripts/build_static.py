@@ -118,7 +118,7 @@ def main() -> int:
                                    "last_run": meta["generated_at"], "last_error": None})
 
     # ---- 정적 자산 -------------------------------------------------------
-    for name in ("style.css", "app.js", "tool.js"):
+    for name in ("style.css", "app.js", "api.js", "tool.js"):
         shutil.copyfile(os.path.join(ROOT, "static", name), os.path.join(DIST, "static", name))
 
     # ---- 페이지 ----------------------------------------------------------

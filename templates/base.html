@@ -43,6 +43,7 @@
   </div>
 </footer>
 {% if static_mode %}<script>window.CREWPASS_STATIC=true;window.CREWPASS_BASE="{{ base }}";</script>{% endif %}
+<script src="{{ asset('api.js') }}"></script>
 <script src="{{ asset('app.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>

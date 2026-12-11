@@ -6,6 +6,7 @@
 - 라이브(무료 정적 배포): **https://jeonghyunseok.github.io/crewpass-web/**
 - 기획서: [`PLAN.md`](PLAN.md) · 수집·법적 기준 화면: `/legal`
 - 외부 AI 연결 문서: `/developers`, `/llms.txt`, `/openapi.json`, `/mcp.json`
+- 실시간 백엔드: [`../crewpass-worker/`](../crewpass-worker/README.md) (Cloudflare Workers + D1)
 
 ## 라이브 배포 상태
 
@@ -17,6 +18,18 @@
 | 자동 갱신 | `.github/workflows` 권한 때문에 워크플로 파일은 **`docs/github-actions-deploy.yml`** 에 있다. 6시간 자동 수집을 켜려면 GitHub 웹 편집기에서 이 파일을 `.github/workflows/deploy.yml` 로 복사해 커밋하면 된다(그때부터 6시간마다 수집→빌드→gh-pages 배포). |
 
 수동 배포: `bash scripts/deploy_pages.sh`
+
+## 실시간 백엔드 (Cloudflare Workers + D1, 0원)
+
+`projects/crewpass-worker/` — 소장 공고를 실제 DB에 저장하고, 근로자가 **바로 출역 지원**을 접수하면 소장에게 전달하며, 외부 AI 비서가 MCP로 검색·지원까지 하는 서버. 배포는 [`../crewpass-worker/DEPLOY.md`](../crewpass-worker/DEPLOY.md).
+
+| 연결 방법 | 예 |
+|---|---|
+| 주소로 한 번 연결(브라우저에 저장) | `https://jeonghyunseok.github.io/crewpass-web/?api=https://crewpass-api.<서브도메인>.workers.dev` |
+| 연결 칸 열기 | `.../tool.html?connect=1` |
+| 모든 사용자 기본값 | `templates/base.html` 에 `<script>window.CREWPASS_API_URL="https://..."</script>` 추가 후 재빌드 |
+
+연결하지 않으면 지금처럼 정적 JSON만으로 동작한다(검색·카드·출역표·노임표 그대로, 게시와 실시간 지원만 꺼짐).
 
 ## 두 가지 실행 모드
 

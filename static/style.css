@@ -352,3 +352,59 @@ pre.receipt {
   font-size: 12.5px; line-height: 1.6; overflow: auto; white-space: pre; margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+/* ---- 실시간 서버(Cloudflare Workers) 연결 ---- */
+.api-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  border: 1px solid var(--line); background: var(--soft); border-radius: 12px;
+  padding: 10px 12px; margin: 12px 0; font-size: 13px;
+}
+.api-bar input {
+  flex: 1 1 220px; min-width: 0; border: 1px solid var(--line); border-radius: 9px;
+  padding: 9px 11px; font-size: 13px; font-family: inherit; background: #fff;
+}
+.api-bar input:focus { outline: none; border-color: var(--ink); }
+.api-dot { width: 8px; height: 8px; border-radius: 50%; background: #c3c8d2; flex: 0 0 auto; }
+.api-dot.on { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+.api-host { color: var(--muted); font-size: 12px; word-break: break-all; }
+.api-msg { color: var(--muted); flex: 1 1 100%; margin: 0; }
+.api-bar .btn { flex: 0 0 auto; }
+
+button.apply.instant {
+  border: 0; background: var(--accent); color: #fff; border-radius: 999px;
+  padding: 8px 14px; font-size: 13px; font-weight: 800;
+}
+button.apply.instant:hover { background: #1a4fd6; }
+button.apply.instant:active { opacity: .7; }
+.badge.live { background: var(--ok-soft); color: var(--ok); margin-left: 6px; }
+
+/* ---- 바로 출역 지원 모달 ---- */
+.modal[hidden] { display: none !important; }
+.modal {
+  position: fixed; inset: 0; z-index: 60; background: rgba(17, 18, 20, .45);
+  display: flex; align-items: flex-end; justify-content: center; padding: 0;
+}
+.modal-card {
+  background: #fff; width: min(520px, 100%); max-height: 92vh; overflow: auto;
+  border-radius: 18px 18px 0 0; padding: 20px 18px 26px; position: relative;
+  box-shadow: 0 -8px 40px rgba(17, 18, 20, .18);
+}
+.modal-close {
+  position: absolute; right: 10px; top: 6px; border: 0; background: none;
+  font-size: 24px; line-height: 1; color: var(--muted); padding: 6px 8px;
+}
+.modal h2 { margin: 0 0 4px; font-size: 19px; letter-spacing: -.4px; }
+.modal .job-line { color: var(--muted); font-size: 13.5px; margin: 0 0 4px; }
+.modal .fields2 { margin-top: 4px; }
+.modal .field input { font-size: 16px; }
+.modal .apply-status { font-size: 13.5px; margin: 12px 0 0; min-height: 18px; line-height: 1.5; }
+.modal .apply-status.ok { color: var(--ok); }
+.modal .apply-status.warn { color: var(--warn); }
+@media (min-width: 640px) {
+  .modal { align-items: center; }
+  .modal-card { border-radius: 18px; padding: 22px 22px 24px; }
+}
+@media (max-width: 620px) {
+  .api-bar input { font-size: 16px; }
+  button.apply.instant { padding: 9px 14px; }
+}

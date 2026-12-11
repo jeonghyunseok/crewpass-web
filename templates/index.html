@@ -51,6 +51,7 @@
 
   <div class="understand" id="understand" {% if not q %}hidden{% endif %}>
     <span class="label">이렇게 이해했어요</span>
+    <span class="pill ok" id="liveBadge" hidden>실시간</span>
     <span id="understandText">{{ summary }}</span>
     <span id="understandAnchor">{% if anchor %}· {{ anchor.label }} 기준{% if radius %} {{ radius|round|int }}km{% endif %}{% endif %}</span>
     <span class="count" id="understandCount">· {{ jobs|length }}건</span>
@@ -148,6 +149,32 @@
       <p>카톡 구인글 붙여넣으면 구인 카드·출역표·노임표를 무료로 만들어 드려요.</p>
     </div>
     <a href="{{ u('/tool') }}">무료로 만들기</a>
+  </div>
+
+  <div class="api-bar" data-api-bar hidden></div>
+</div>
+
+<div class="modal" id="applyModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="applyTitle">
+    <button type="button" class="modal-close" id="applyClose" aria-label="닫기">×</button>
+    <h2 id="applyTitle">바로 출역 지원</h2>
+    <p class="job-line" id="applyJobLine"></p>
+    <form id="applyForm">
+      <input type="hidden" id="applyJobId">
+      <div class="fields2">
+        <div class="field"><label for="applyName">이름</label><input id="applyName" required maxlength="40" autocomplete="name"></div>
+        <div class="field"><label for="applyPhone">연락처</label><input id="applyPhone" required inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"></div>
+        <div class="field"><label for="applyTrade">가능 공종</label><input id="applyTrade" maxlength="40" placeholder="예: 형틀, 보통인부"></div>
+        <div class="field"><label for="applyDate">출역 가능일</label><input id="applyDate" type="date"></div>
+      </div>
+      <div class="field"><label for="applyMemo">소장님께 전할 말</label><input id="applyMemo" maxlength="120" placeholder="예: 차량 있음, 6시 30분 도착 가능"></div>
+      <div class="row" style="margin-top:14px;align-items:center;">
+        <button class="btn accent" type="submit" id="applySubmit">지원 접수</button>
+        <span class="spacer"></span>
+        <span class="api-msg" style="flex:0 1 auto;margin:0;">이름·연락처가 소장님께 전달됩니다</span>
+      </div>
+      <p class="apply-status" id="applyStatus"></p>
+    </form>
   </div>
 </div>
 {% endblock %}

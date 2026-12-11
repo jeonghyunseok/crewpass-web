@@ -1,0 +1,28 @@
+# 크루패스 실시간 API — Cloudflare Workers + D1
+#   npx wrangler dev            로컬 실행 (D1 로컬 파일)
+#   npx wrangler deploy         배포
+#
+# 처음 한 번만:
+#   npx wrangler login
+#   npx wrangler d1 create crewpass-db        → 나온 database_id 를 아래에 붙여넣기
+#   npx wrangler d1 execute crewpass-db --remote --file=./schema.sql
+#   npx wrangler secret put ADMIN_TOKEN       (공고 일괄 적재·대시보드 상세용)
+
+name = "crewpass-api"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "crewpass-db"
+# 로컬(wrangler dev)에서는 아무 값이나 괜찮고, 배포 전에 `wrangler d1 create` 가 준 UUID 로 바꾼다.
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+BILLING_ENABLED = "false"
+CORS_ORIGIN = "*"
+PUBLIC_BASE = "https://jeonghyunseok.github.io/crewpass-web"
