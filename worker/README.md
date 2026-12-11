@@ -53,6 +53,12 @@ python3 tests/wrangler_check.py http://127.0.0.1:8787   # 실제 workerd + 로�
 
 `test/run.mjs` 는 Cloudflare 계정 없이 돈다. D1 대역은 `test/harness.mjs` 가 `node:sqlite` 로 만든다.
 
+이 작업 환경 메모(CrewPass 개발 당시 설치한 것):
+
+- node: `/workspace/.local/node/bin` (`export PATH=/workspace/.local/node/bin:$PATH`)
+- wrangler: `/workspace/.local/npm-global/node_modules/.bin/wrangler` (`scripts/env.sh` 가 자동으로 찾는다)
+- jsdom(화면 테스트): `/workspace/.local/npm-global/node_modules/jsdom` — 없으면 `test/frontend.mjs` 는 건너뛴다.
+
 ## 배포
 
 [DEPLOY.md](DEPLOY.md) 참고. 요약:

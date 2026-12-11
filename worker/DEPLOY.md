@@ -3,6 +3,11 @@
 전제: Cloudflare 계정 1개(무료 플랜), Node 22 이상.
 결제 카드 등록 없이 Workers 하루 10만 요청 · D1 5GB까지 무료로 돌아간다.
 
+> **이 작업 환경 참고**: node 가 기본 PATH 에 없어서 `scripts/env.sh` 가 `/workspace/.local/node/bin` 과
+> 설치된 wrangler(`/workspace/.local/npm-global/node_modules/.bin/wrangler`)를 자동으로 찾는다.
+> 스크립트(`provision.sh`·`deploy.sh`)는 그대로 쓰면 되고, 손으로 명령할 때는 먼저
+> `export PATH=/workspace/.local/node/bin:$PATH` 를 한다.
+
 ---
 
 ## 0. 한 번만: 로그인 (사람이 브라우저에서 승인)
@@ -51,7 +56,16 @@ openssl rand -hex 16          # 나온 값을 아래에 붙여넣기
 npx wrangler secret put ADMIN_TOKEN
 ```
 
-## 4. 배포 (2~4단계를 한 번에: `CREWPASS_ADMIN_TOKEN=<토큰> bash scripts/deploy.sh`)
+## 4. 배포
+
+2~4단계는 한 줄로 끝낼 수 있다:
+
+```bash
+CREWPASS_ADMIN_TOKEN=<3에서 정한 토큰> bash scripts/deploy.sh
+CREWPASS_API=https://crewpass-api.<서브도메인>.workers.dev CREWPASS_ADMIN_TOKEN=<토큰> bash scripts/deploy.sh  # 배포+공고 적재까지
+```
+
+아래는 손으로 할 때의 같은 명령이다.
 
 ```bash
 npx wrangler deploy
