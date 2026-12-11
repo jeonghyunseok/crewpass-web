@@ -127,7 +127,7 @@
       const kind = job.kind || (job.contact ? "call" : "link");
       list.unshift({
         id: job.id, title: job.title || "", region: job.region || "",
-        pay: job.pay || job.pay_text || "", href: href, kind: kind, saved_at: Date.now()
+        pay: job.pay || payText(job), href: href, kind: kind, saved_at: Date.now()
       });
       list = list.slice(0, 30);
     }
