@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — 크루패스{% endblock %}
+{% block content %}
+<div class="wrap-narrow">
+  <p class="crumb"><a href="{{ u('/') }}">크루패스</a> / <a href="{{ u('/jobs/') }}{{ job.region }}">{{ job.region }}</a> / {{ job.trade|trade_label }}</p>
+
+  <article class="job-detail">
+    <div class="job-top">
+      <span class="badge trade">{{ job.trade|trade_label }}</span>
+      {% if job.employment_type %}<span class="badge type">{{ job.employment_type }}</span>{% endif %}
+      {% if job.sponsored %}<span class="badge ad">추천 · 광고</span>{% endif %}
+      {% if job.distance_label %}<span class="badge dist">{{ job.distance_label }}</span>{% endif %}
+      <span class="pay">{{ job|payline }}</span>
+    </div>
+    <h1>{{ job.title }}</h1>
+
+    <dl>
+      <dt>근무지</dt><dd>{{ job.region }}{% if job.geo_label %} <span style="color:#8a909a">({{ job.geo_label }} 기준)</span>{% endif %}</dd>
+      <dt>회사</dt><dd>{{ job.company }}</dd>
+      {% if job.meeting %}<dt>집합</dt><dd>{{ job.meeting }}</dd>{% endif %}
+      {% if job.supplies %}<dt>준비물</dt><dd>{{ job.supplies }}</dd>{% endif %}
+      {% if job.deadline %}<dt>마감</dt><dd>{{ job.deadline }}</dd>{% endif %}
+      {% if job.contact %}<dt>연락처</dt><dd>{{ job.contact }}</dd>{% endif %}
+      <dt>출처</dt><dd>{{ job.source_name }} · {{ job.collected_at|dt }} 수집</dd>
+    </dl>
+
+    <div class="actions">
+      {% if job.source == 'inbound' and job.contact %}
+      <a href="tel:{{ job.contact|replace('-', '') }}" class="apply" data-job-id="{{ job.id }}" data-kind="call">전화하기</a>
+      {% else %}
+      <a href="{{ job.source_url }}" class="apply" data-job-id="{{ job.id }}" data-kind="apply"
+         target="_blank" rel="noopener noreferrer">원문에서 지원</a>
+      {% endif %}
+      <a class="ghost" href="{{ u('/') }}?near={{ job.region|urlencode }}&radius=10">이 근처 다른 공고</a>
+    </div>
+    <p style="color:#8a909a;font-size:12.5px;margin:14px 0 0;">
+      최저임금 미달 공고는 게시·노출되지 않습니다(2026년 시간급 {{ '{:,}'.format(min_wage) }}원, 직업안정법 제25조).
+      크루패스는 알선하지 않고 원문·연락처로 연결합니다.
+    </p>
+  </article>
+
+  <p class="ld-note">Schema.org JobPosting 구조화 데이터 포함.</p>
+</div>
+<script type="application/ld+json">{{ ld|tojson }}</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+# 크루패스 — 빌드 산출물·로컬 DB 제외
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+data/cache/
+data/crewpass.db
+data/qa.db
+data/collector.log
+data/last_collect.json
+.env
+.DS_Store
+shots/

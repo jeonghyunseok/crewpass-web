@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}크루패스 — 내 근처 건설 일용, 한 줄로 찾기{% endblock %}</title>
+  <meta name="description" content="내 위치나 지역·역 이름으로 반경 안의 건설 일용 일자리를 찾아 출처·원문 링크와 함께 보여줍니다. 전국 17개 시·도.">
+  <link rel="stylesheet" href="{{ asset('style.css') }}">
+  <link rel="canonical" href="{{ request.url.split('?')[0] if not static_mode else base ~ '/' }}">
+  <meta property="og:title" content="{% block og_title %}크루패스 — 내 근처 건설 일용{% endblock %}">
+  <meta property="og:description" content="내 위치·지역 기준으로 반경 안의 건설 일용 현장을 찾아 출처·원문 링크와 함께 보여줍니다.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#111214">
+</head>
+<body>
+<header class="site">
+  <div class="wrap site-inner">
+    <a class="logo" href="{{ u('/') }}"><span class="logo-mark">C</span>크루패스</a>
+    <nav class="top">
+      <a href="{{ u('/') }}" class="{{ 'active' if request.path == '/' else '' }}">일자리</a>
+      <a href="{{ u('/tool') }}" class="{{ 'active' if request.path == '/tool' else '' }}">소장 툴</a>
+      <a href="{{ u('/developers') }}" class="{{ 'active' if request.path == '/developers' else '' }} hide-sm">AI 연결</a>
+      <a href="{{ u('/legal') }}" class="{{ 'active' if request.path == '/legal' else '' }} hide-sm">수집 기준</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>크루패스 · 전국 건설 일용 연결</span>
+    <span>·</span>
+    <a href="{{ u('/legal') }}">수집·법적 기준</a>
+    <span>·</span>
+    <a href="{{ u('/developers') }}">AI 연결</a>
+    <span>·</span>
+    <a href="{{ u('/llms.txt') }}">llms.txt</a>
+    <span>·</span>
+    <span>공고 원문과 출처는 각 카드에 표시</span>
+  </div>
+</footer>
+{% if static_mode %}<script>window.CREWPASS_STATIC=true;window.CREWPASS_BASE="{{ base }}";</script>{% endif %}
+<script src="{{ asset('app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

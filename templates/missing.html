@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}공고를 찾을 수 없음 — 크루패스{% endblock %}
+{% block content %}
+<div class="wrap-narrow">
+  <h1 style="font-size:26px;letter-spacing:-.6px;">공고를 찾을 수 없어요</h1>
+  <p style="color:#6b7280;">마감됐거나 내려간 공고입니다({{ job_id }}).</p>
+  <p><a href="/" style="color:#1f5eff;font-weight:800">일자리 찾기로 돌아가기 →</a></p>
+</div>
+{% endblock %}

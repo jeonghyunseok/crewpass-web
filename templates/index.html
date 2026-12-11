@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}크루패스 — 내 근처 건설 일용, 한 줄로 찾기{% endblock %}
+
+{% block content %}
+<div class="wrap-narrow">
+  <p class="eyebrow">전국 건설 일용 · 내 위치·지역 기준</p>
+  <h1 class="hero-title">내 근처 노가다 자리,<br>한 줄로 찾기</h1>
+  <p class="hero-sub">서울·부산·대구·광주·수원·창원… 전국 어디서든 물어보면 갈 수 있는 현장을 찾아 드려요. 출처와 원문 링크는 항상 같이.</p>
+
+  <form class="ask" action="{{ u('/') }}" method="get" role="search" id="askForm">
+    <input name="q" value="{{ q }}" placeholder="예) 내일 하남 철근 일당 18만" autocomplete="off" aria-label="일자리 질문" inputmode="search">
+    {% if anchor and anchor.lat %}<input type="hidden" name="lat" value="{{ anchor.lat }}"><input type="hidden" name="lng" value="{{ anchor.lng }}">{% endif %}
+    {% if radius %}<input type="hidden" name="radius" value="{{ radius|round|int }}">{% endif %}
+    <button type="submit">찾기</button>
+  </form>
+
+  <div class="chips quick">
+    <button class="chip geo" type="button" id="geoBtn">📍 내 위치로 찾기</button>
+    <a class="chip" href="{{ u('/') }}?q={{ '내일 일용'|urlencode }}">내일 일용</a>
+    <a class="chip" href="{{ u('/') }}?q={{ '철근'|urlencode }}">철근</a>
+    <a class="chip" href="{{ u('/') }}?q={{ '일당 18만 이상'|urlencode }}">일당 18만+</a>
+    <a class="chip" href="{{ u('/') }}?near=부산역&radius=20">부산역 20km</a>
+    <a class="chip" href="{{ u('/') }}?near=강남역&radius=10">강남역 10km</a>
+    <a class="chip" href="{{ u('/') }}?near=하남&radius=20">하남</a>
+    <a class="chip" href="{{ u('/') }}?near=수원&radius=20">수원</a>
+    <a class="chip" href="{{ u('/') }}?near=창원&radius=20">창원</a>
+  </div>
+
+  <div class="chips recent" id="recentRow" hidden>
+    <span class="recent-label">최근 검색</span>
+    <span id="recentChips"></span>
+    <button type="button" class="chip-clear" id="recentClear">지우기</button>
+  </div>
+
+  <form class="geo" action="{{ u('/') }}" method="get" id="geoForm">
+    {% if q and q != '전국 일용' %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    <input name="near" value="{{ near }}" placeholder="지역·역 이름 (미사역, 부산역, 수원…)" aria-label="기준 지역">
+    <select name="radius" aria-label="반경">
+      {% set r = radius|int if radius else 20 %}
+      <option value="5" {{ 'selected' if r == 5 }}>5km</option>
+      <option value="10" {{ 'selected' if r == 10 }}>10km</option>
+      <option value="20" {{ 'selected' if r == 20 }}>20km</option>
+      <option value="30" {{ 'selected' if r == 30 }}>30km</option>
+      <option value="50" {{ 'selected' if r == 50 }}>50km</option>
+    </select>
+    <button type="submit">이 근처</button>
+    <input type="hidden" name="lat" id="latInput">
+    <input type="hidden" name="lng" id="lngInput">
+  </form>
+  <p class="geo-note" id="geoNote" hidden></p>
+
+  <div class="understand" id="understand" {% if not q %}hidden{% endif %}>
+    <span class="label">이렇게 이해했어요</span>
+    <span id="understandText">{{ summary }}</span>
+    {% if anchor %}<span id="understandAnchor">· {{ anchor.label }} 기준{% if radius %} {{ radius|round|int }}km{% endif %}</span>{% endif %}
+    <span class="count" id="understandCount">· {{ jobs|length }}건</span>
+  </div>
+  <div id="notes">
+  {% for note in relaxed %}<p class="relaxed">{{ note }}</p>{% endfor %}
+  </div>
+  {% if parsed.when %}<p class="relaxed note-soft">공공 공고에는 출근 날짜가 없어서 마감일 기준으로 보여드려요. 날짜·집합 장소는 원문에서 확인하세요.</p>{% endif %}
+
+  <section id="savedBox" hidden>
+    <div class="section-head"><h2>관심 현장</h2><span>저장한 공고는 이 브라우저에만 남아요</span></div>
+    <ul class="jobs" id="savedList"></ul>
+  </section>
+
+  <div id="results">
+  {% if not static_mode %}
+    {% if jobs %}
+    <ul class="jobs">
+      {% for job in jobs %}
+      <li class="job" data-job="{{ job.id }}">
+        <div class="job-top">
+          <span class="badge trade">{{ job.trade|trade_label }}</span>
+          {% if job.work_kind == '일용' %}<span class="badge type daily">일용</span>{% elif job.work_kind == '단기' %}<span class="badge type short">단기</span>{% endif %}
+          {% if job.distance_label %}<span class="badge dist">{{ job.distance_label }}</span>{% endif %}
+          {% if job.sponsored %}<span class="badge ad">추천 · 광고</span>{% endif %}
+          {% if job.source == 'inbound' %}<span class="badge own">인력소 등록</span>{% endif %}
+          <span class="pay">{{ job|payline }}</span>
+        </div>
+        <h3>{{ job.title }}</h3>
+        <p class="meta">
+          {{ job.region }}
+          {% if job.deadline %} · {{ job.deadline|md }}까지{% endif %}
+          {% if job.posted_at %} · {{ job.posted_at|md }} 등록{% endif %}
+        </p>
+        {% if job.meeting or job.supplies %}
+        <p class="meta">{{ job.meeting and ('집합 ' ~ job.meeting) }}{% if job.meeting and job.supplies %} · {% endif %}{{ job.supplies and ('준비물 ' ~ job.supplies) }}</p>
+        {% endif %}
+        {% if job.tax_daily %}
+        <p class="net">예상 세후 <b>{{ '{:,}'.format(job.net_daily) }}원</b> <span>(소득세·지방세 약 {{ '{:,}'.format(job.tax_daily) }}원)</span></p>
+        {% endif %}
+        <div class="job-foot">
+          {% if job.source == 'inbound' %}
+          <span>{{ job.company }} · {{ job.collected_at|dt }}</span>
+          {% else %}
+          <span>{{ job.source_name|src_short }} · {{ job.collected_at|dt }} 수집</span>
+          {% endif %}
+          {% if job.contact %}<span class="contact">문의 {{ job.contact }}</span>{% endif %}
+          <button type="button" class="save" data-id="{{ job.id }}" aria-label="관심 현장 저장">☆ 저장</button>
+          {% if job.source == 'inbound' and job.contact %}
+          <a href="tel:{{ job.contact|replace('-', '') }}" class="apply" data-job-id="{{ job.id }}" data-kind="call">전화하기 →</a>
+          {% else %}
+          <a href="{{ job.source_url }}" class="apply" data-job-id="{{ job.id }}" data-kind="link"
+             target="_blank" rel="noopener noreferrer">원문에서 지원 →</a>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif q %}
+    <div class="empty">
+      <strong>이 조건엔 지금 없어요</strong>
+      조건을 조금 넓히거나 지역을 바꿔 보세요. 새 공고는 인력소 등록과 6시간 주기 수집으로 계속 들어옵니다.
+      <div class="empty-links">
+        <a href="{{ u('/') }}?q={{ '일용'|urlencode }}">전국 일용 전체 보기</a>
+        <a href="{{ u('/') }}?near=서울역&radius=30">서울 30km</a>
+        <a href="{{ u('/tool') }}">공고 올리기(소장)</a>
+      </div>
+    </div>
+    {% endif %}
+  {% else %}
+    <ul class="jobs" id="jobList"></ul>
+    <div class="empty" id="emptyState" hidden>
+      <strong>이 조건엔 지금 없어요</strong>
+      조건을 조금 넓히거나 지역을 바꿔 보세요. 새 공고는 인력소 등록으로 계속 들어옵니다.
+      <div class="empty-links">
+        <a href="{{ u('/') }}?q={{ '일용'|urlencode }}">전국 일용 전체 보기</a>
+        <a href="{{ u('/tool') }}">공고 올리기(소장)</a>
+      </div>
+    </div>
+  {% endif %}
+  </div>
+
+  <div class="stats-strip">
+    <span><span class="dot"></span>공개 공고 <b>{{ stats.total }}</b>건</span>
+    <span>일용 <b>{{ stats.daily }}</b>건</span>
+    <span>단기 <b>{{ stats.short }}</b>건</span>
+    <span>시·도 <b>{{ stats.sido }}</b>곳</span>
+    <span>인력소 등록 <b>{{ stats.inbound }}</b>건</span>
+    {% if stats.collected %}<span>최근 수집 {{ stats.collected|dt }}</span>{% endif %}
+  </div>
+
+  <div class="cta">
+    <div>
+      <h3>소장님이세요?</h3>
+      <p>카톡 구인글 붙여넣으면 구인 카드·출역표·노임표를 무료로 만들어 드려요.</p>
+    </div>
+    <a href="{{ u('/tool') }}">무료로 만들기</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}{% endblock %}

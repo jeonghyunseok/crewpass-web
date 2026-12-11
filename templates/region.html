@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ region }} 건설 일용 공고 — 크루패스{% endblock %}
+{% block content %}
+<div class="wrap-narrow">
+  <p class="crumb"><a href="{{ u('/') }}">크루패스</a> / 지역 / {{ region }}</p>
+  <h1 style="font-size:clamp(26px,4vw,36px);letter-spacing:-.8px;margin:0 0 6px;">{{ region }} 건설 일용 공고</h1>
+  <p style="color:#6b7280;margin:0 0 4px;">{{ anchor.label }} 기준 30km · {{ jobs|length }}건 · {{ summary }}</p>
+  <p style="color:#8a909a;font-size:12.5px;margin:0 0 18px;">거리는 시·군·구 중심 기준 '약' 값입니다. 정확한 현장 주소는 원문에서 확인하세요.</p>
+
+  {% if jobs %}
+  <ul class="jobs">
+    {% for job in jobs %}
+    <li class="job">
+      <div class="job-top">
+        <span class="badge trade">{{ job.trade|trade_label }}</span>
+        {% if job.employment_type == '일용직' %}<span class="badge type">일용직</span>{% endif %}
+        {% if job.distance_label %}<span class="badge dist">{{ job.distance_label }}</span>{% endif %}
+        <span class="pay">{{ job|payline }}</span>
+      </div>
+      <h3><a href="{{ job_url(job.id) }}">{{ job.title }}</a></h3>
+      <p class="meta">{{ job.region }}{% if job.deadline %} · {{ job.deadline|md }}까지{% endif %}</p>
+      <div class="job-foot">
+        <span>{{ job.source_name|src_short }} · {{ job.collected_at|dt }} 수집</span>
+        <a href="{{ job_url(job.id) }}">자세히 →</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty"><strong>이 지역엔 지금 공고가 없어요</strong>반경을 넓히거나 가까운 시·도를 확인해 보세요.
+    <a href="{{ u('/') }}?near={{ region|urlencode }}&radius=40">40km로 넓혀 보기</a></div>
+  {% endif %}
+
+  <p class="ld-note">이 페이지에는 Schema.org JobPosting 구조화 데이터가 포함됩니다(검색·AI 노출용).</p>
+</div>
+<script type="application/ld+json">{{ ld|tojson }}</script>
+{% endblock %}

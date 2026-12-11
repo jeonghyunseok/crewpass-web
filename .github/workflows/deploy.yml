@@ -1,0 +1,60 @@
+name: 크루패스 수집·빌드·배포 (0원)
+
+# 6시간마다: 건설e음 전국 공개 목록 수집 → 정적 빌드 → GitHub Pages 배포
+# 비용 0원: Public 저장소의 GitHub Actions 무료 시간 안에서만 돌고, 외부 서버·DB·AI 호출이 없다.
+
+on:
+  schedule:
+    - cron: "7 */6 * * *"   # UTC 기준 6시간마다 (KST 09:07 / 15:07 / 21:07 / 03:07)
+  workflow_dispatch:       # 수동 실행 버튼
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crewpass-pages
+  cancel-in-progress: true
+
+jobs:
+  collect-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 의존성 설치
+        run: pip install -r requirements.txt
+
+      - name: 전국 공개 공고 수집 (실패해도 스냅샷으로 계속)
+        run: python3 collector.py --once
+        continue-on-error: true
+
+      - name: 정적 사이트 빌드
+        run: |
+          python3 scripts/build_static.py \
+            --base-path "/${GITHUB_REPOSITORY#*/}" \
+            --public-base "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+
+      - name: 빌드 결과 요약
+        run: |
+          python3 - <<'PY'
+          import json
+          m = json.load(open("dist/data/meta.json", encoding="utf-8"))
+          print(f"공고 {m['count']}건 · 일용 {m['daily']}건 · 시·도 {m['sido_count']}곳 · 생성 {m['generated_at']}")
+          PY
+
+      - name: GitHub Pages(gh-pages) 배포
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          commit_message: "chore: 전국 수집·정적 배포 ${{ github.run_number }}"
+          force_orphan: true

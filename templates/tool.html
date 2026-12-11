@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}무료 소장 툴 — 크루패스{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <p class="eyebrow">소장·반장 무료 툴</p>
+  <h1 style="font-size:clamp(26px,4vw,36px);letter-spacing:-.8px;margin:0 0 6px;">카톡 구인글, 붙여넣으면 끝</h1>
+  <p style="color:#6b7280;margin:0 0 22px;">구인 카드 · 출역 체크표 · 공수·노임표 · 지급 명세서를 바로 만들어 드려요. 올릴지는 직접 정하세요.</p>
+
+  <div class="tool-grid">
+    <section class="panel no-print">
+      <div class="panel-head">
+        <h2>1. 구인글 붙여넣기</h2>
+        <span class="hint">카톡·밴드 그대로</span>
+      </div>
+      <div class="panel-body">
+        <textarea class="paste" id="raw" spellcheck="false">{{ sample }}</textarea>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn" id="build">카드 만들기</button>
+          <button class="btn ghost small" id="sampleBtn" type="button">예시 넣기</button>
+          <button class="btn ghost small" id="clearBtn" type="button">지우기</button>
+        </div>
+        <div class="field">
+          <label for="poster">올린 곳 (선택)</label>
+          <input id="poster" placeholder="예: 미사 대성인력" autocomplete="off">
+        </div>
+        <div id="parseInfo" class="out"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="resultPanel">
+      <div class="panel-head">
+        <h2>2. 결과</h2>
+        <span class="hint" id="resultHint">아직 비어 있어요</span>
+      </div>
+      <div class="panel-body">
+        <div class="tabs no-print" role="tablist">
+          <button class="on" data-tab="card" role="tab">공유 카드</button>
+          <button data-tab="check" role="tab">출역 체크표</button>
+          <button data-tab="pay" role="tab">공수·노임표</button>
+          <button data-tab="receipt" role="tab">지급 명세서</button>
+        </div>
+
+        <div class="out tabpane" id="pane-card">
+          <div class="card-preview" id="cardText">왼쪽에 구인글을 붙여넣고 <b>카드 만들기</b>를 눌러 주세요.</div>
+          <div class="tax-box" id="taxBox" hidden>
+            <div class="big" id="taxNet">-</div>
+            <div class="small">일당 기준 예상 세후 실수령액 (일용근로소득)</div>
+            <div class="tax-rows">
+              <span>일당 <b id="taxPay">-</b></span>
+              <span>소득세 <b id="taxIncome">-</b></span>
+              <span>지방소득세 <b id="taxLocal">-</b></span>
+              <span>공제율 <b id="taxRate">-</b></span>
+            </div>
+          </div>
+          <div class="row no-print" style="margin-top:12px;">
+            <button class="btn small ghost" id="copyCard">텍스트 복사</button>
+            <button class="btn small ghost" id="pngCard">카드 이미지 저장</button>
+            <span class="spacer"></span>
+            <span style="color:#6b7280;font-size:12.5px;">카톡방에 그대로 붙여넣기</span>
+          </div>
+          <canvas id="cardCanvas" width="1080" height="1350" class="no-print" style="display:none;width:100%;max-width:420px;border-radius:14px;border:1px solid #e6e8ec;margin-top:12px;"></canvas>
+        </div>
+
+        <div class="out tabpane" id="pane-check" hidden>
+          <table class="mini" id="checkTable"><tbody><tr><td>아직 없음</td></tr></tbody></table>
+          <div class="row no-print" style="margin-top:12px;">
+            <button class="btn small ghost" id="printCheck">인쇄</button>
+            <button class="btn small ghost" id="copyCheck">체크표 복사</button>
+            <span style="color:#6b7280;font-size:12.5px;">현장에서 이름·서명만 받으면 됩니다</span>
+          </div>
+        </div>
+
+        <div class="out tabpane" id="pane-pay" hidden>
+          <div style="overflow-x:auto;">
+            <table class="mini" id="payTable"><tbody><tr><td>아직 없음</td></tr></tbody></table>
+          </div>
+          <p class="notice plain" id="payNote"></p>
+          <div class="row no-print" style="margin-top:8px;">
+            <button class="btn small ghost" id="printPay">인쇄</button>
+          </div>
+        </div>
+
+        <div class="out tabpane" id="pane-receipt" hidden>
+          <pre class="receipt" id="receiptText">아직 없음</pre>
+          <div class="row no-print" style="margin-top:12px;">
+            <button class="btn small ghost" id="copyReceipt">명세서 복사</button>
+            <button class="btn small ghost" id="printReceipt">인쇄</button>
+            <span style="color:#6b7280;font-size:12.5px;">공수·노임표에서 계산한 값을 그대로 담아요</span>
+          </div>
+        </div>
+
+        <form id="publishBox" class="consent no-print" hidden>
+          <label>
+            <input type="checkbox" id="consent">
+            <span>이 공고를 크루패스 공개 보드에 올려도 됩니다.</span>
+          </label>
+          <p>동의하면 근로자 검색에 <b>인력소 등록</b>으로 바로 노출됩니다. 연락처가 그대로 보이고, 언제든 내릴 수 있어요.</p>
+          <div class="fields2">
+            <div class="field"><label for="f-title">제목</label><input id="f-title" data-key="title"></div>
+            <div class="field"><label for="f-region">지역</label><input id="f-region" data-key="region"></div>
+            <div class="field"><label for="f-trade">공종</label>
+              <select id="f-trade" data-key="trade">
+                {% for key, label, _kw, _w in trades %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field"><label for="f-pay">일당(원)</label><input id="f-pay" data-key="pay" inputmode="numeric"></div>
+            <div class="field"><label for="f-headcount">인원</label><input id="f-headcount" data-key="headcount" inputmode="numeric"></div>
+            <div class="field"><label for="f-contact">연락처</label><input id="f-contact" data-key="contact" inputmode="tel"></div>
+          </div>
+          <div class="field"><label for="f-note">현장 메모 (선택)</label><input id="f-note" placeholder="예: 3공구 정문에서 집합, 주차 가능"></div>
+          <div class="row" style="margin-top:12px;">
+            <button class="btn accent" type="submit" id="publishBtn">공개 보드에 올리기</button>
+            <span class="spacer"></span>
+            <span id="publishStatus" style="font-size:13px;color:#6b7280;"></span>
+          </div>
+        </form>
+        <p class="notice plain no-print" id="staticNote" hidden>
+          지금은 <b>정적 버전(GitHub Pages)</b>이라 공개 게시는 서버 모드에서만 됩니다.
+          카드·출역표·노임표·명세서는 모두 이 화면에서 그대로 만들어 쓸 수 있어요.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <section style="margin-top:26px;">
+    <div class="section-head"><h2>노임 기준</h2><span>계산표에 자동 반영</span></div>
+    <div class="panel"><div class="panel-body">
+      <p style="margin:0 0 10px;font-size:14px;">
+        2026년 최저임금 <b>시간급 {{ '{:,}'.format(min_wage) }}원</b> · 8시간 <b>{{ '{:,}'.format(min_day) }}원</b>.
+        이보다 낮은 일당은 게시되지 않습니다(직업안정법 제25조).
+      </p>
+      <table class="mini">
+        <thead><tr><th>직종</th><th class="num">시중노임(일당)</th><th>직종</th><th class="num">시중노임(일당)</th></tr></thead>
+        <tbody>
+        {% for i in range(0, (wage_table|length) // 2 * 2, 2) %}
+          <tr>
+            <td>{{ wage_table[i][0] }}</td><td class="num">{{ '{:,}'.format(wage_table[i][1]) }}</td>
+            {% if wage_table[i+1] %}<td>{{ wage_table[i+1][0] }}</td><td class="num">{{ '{:,}'.format(wage_table[i+1][1]) }}</td>{% else %}<td></td><td></td>{% endif %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p style="color:#6b7280;font-size:12.5px;margin:10px 0 0;">
+        출처: {{ wage_source.name }} ({{ wage_source.applied_from }} 적용, {{ wage_source.basis }})
+      </p>
+    </div></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.CREWPASS_TOOL_SAMPLE = {{ sample|tojson }};
+  window.CREWPASS_MIN_WAGE = {{ min_wage }};
+  window.CREWPASS_WAGES = {{ wage_table_dict|tojson }};
+</script>
+<script src="{{ asset('tool.js') }}"></script>
+{% endblock %}

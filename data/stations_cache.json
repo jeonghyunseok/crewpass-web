@@ -1,0 +1,317 @@
+{
+ "서울역": {
+  "name": "서울역",
+  "lat": 37.55482,
+  "lng": 126.97222,
+  "display": "서울역, 지하2, 세종대로, 봉래동2가, 회현동, 중구, 서울특별시, 04527, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "강남역": {
+  "name": "강남역",
+  "lat": 37.50023,
+  "lng": 127.02681,
+  "display": "강남역, 강남대로, 역삼1동, 강남구, 서울특별시, 06614, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "잠실역": {
+  "name": "잠실역",
+  "lat": 37.51275,
+  "lng": 127.09734,
+  "display": "잠실역, 올림픽로, 잠실동, 잠실3동, 송파구, 서울특별시, 05553, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "신도림역": {
+  "name": "신도림역",
+  "lat": 37.5084,
+  "lng": 126.8878,
+  "display": "신도림역, 경인로, 신도림동, 구로구, 서울특별시, 08208, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "왕십리역": {
+  "name": "왕십리역",
+  "lat": 37.56138,
+  "lng": 127.03841,
+  "display": "왕십리역, 왕십리광장로, 행당동, 행당1동, 성동구, 서울특별시, 04751, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "청량리역": {
+  "name": "청량리역",
+  "lat": 37.5806,
+  "lng": 127.04826,
+  "display": "청량리, 214, 왕산로, 전농동, 전농1동, 동대문구, 서울특별시, 02555, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "노원역": {
+  "name": "노원역",
+  "lat": 37.65637,
+  "lng": 127.06348,
+  "display": "노원, 상계로, 상계2동, 노원구, 서울특별시, 01695, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "김포공항역": {
+  "name": "김포공항역",
+  "lat": 37.56172,
+  "lng": 126.80406,
+  "display": "김포공항, 하늘길, 방화2동, 강서구, 서울특별시, 07620, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "구로디지털단지역": {
+  "name": "구로디지털단지역",
+  "lat": 37.48372,
+  "lng": 126.90269,
+  "display": "구로디지털단지역, 조원로, 조원동, 관악구, 서울특별시, 08700, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "건대입구역": {
+  "name": "건대입구역",
+  "lat": 37.53999,
+  "lng": 127.07061,
+  "display": "건대입구역, 아차산로, 화양동, 광진구, 서울특별시, 05030, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "미사역": {
+  "name": "미사역",
+  "lat": 37.5636,
+  "lng": 127.19258,
+  "display": "미사역, 미사강변동로, 미사강변도시, 미사1동, 하남시, 경기도, 12913, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "하남시청역": {
+  "name": "하남시청역",
+  "lat": 37.54177,
+  "lng": 127.2067,
+  "display": "하남시청, 820, 하남대로, 신장1동, 하남시, 경기도, 12935, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "판교역": {
+  "name": "판교역",
+  "lat": 37.39437,
+  "lng": 127.11115,
+  "display": "판교, 판교역로146번길, 백현동, 판교, 분당구, 성남시, 경기도, 13529, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "성남역": {
+  "name": "성남역",
+  "lat": 37.39469,
+  "lng": 127.11941,
+  "display": "성남, 분당수서로, 판교, 분당구, 성남시, 경기도, 13565, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "수원역": {
+  "name": "수원역",
+  "lat": 37.26551,
+  "lng": 127.00021,
+  "display": "수원역, 924, 덕영대로, 매산로1가, 팔달구, 수원시, 경기도, 16622, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "안양역": {
+  "name": "안양역",
+  "lat": 37.40094,
+  "lng": 126.92267,
+  "display": "안양역 택시승차장, 만안로, 안양동, 만안구, 안양시, 경기도, 13992, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "부천역": {
+  "name": "부천역",
+  "lat": 37.48551,
+  "lng": 126.78564,
+  "display": "부천역.심곡2동행정복지센터, 부일로, 심곡동, 원미구, 부천시, 경기도, 14643, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "일산역": {
+  "name": "일산역",
+  "lat": 37.68222,
+  "lng": 126.7695,
+  "display": "일산, 672, 경의로, 대화동, 일산3동, 일산서구, 고양시, 경기도, 10373, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "의정부역": {
+  "name": "의정부역",
+  "lat": 37.7377,
+  "lng": 127.04605,
+  "display": "의정부, 525, 평화로, 의정부동, 의정부1동, 의정부시, 경기도, 11696, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "평택역": {
+  "name": "평택역",
+  "lat": 36.99158,
+  "lng": 127.08626,
+  "display": "평택역 복합문화광장, 평택동, 평궁리, 평택시, 경기도, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "광명역": {
+  "name": "광명역",
+  "lat": 37.40372,
+  "lng": 126.87859,
+  "display": "광명역, 서해안고속도로, 만안구, 안양시, 경기도, 13976, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "구리역": {
+  "name": "구리역",
+  "lat": 37.60326,
+  "lng": 127.14336,
+  "display": "구리역, 32-29, 건원대로34번길, 수택동, 구리시, 경기도, 11922, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "이매역": {
+  "name": "이매역",
+  "lat": 37.39674,
+  "lng": 127.1281,
+  "display": "이매역, 성남대로, 이매동, 판교, 분당구, 성남시, 경기도, 13567, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "정자역": {
+  "name": "정자역",
+  "lat": 37.36623,
+  "lng": 127.10811,
+  "display": "정자, 지하333, 성남대로, 정자동, 분당, 분당구, 성남시, 경기도, 13558, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "기흥역": {
+  "name": "기흥역",
+  "lat": 37.27597,
+  "lng": 127.11669,
+  "display": "기흥역, 중부대로, 구갈동, 기흥구, 용인시, 경기도, 17064, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "동탄역": {
+  "name": "동탄역",
+  "lat": 37.20036,
+  "lng": 127.09558,
+  "display": "동탄, 지하151, 동탄역로, 여울동, 동탄신도시, 화성시, 경기도, 18478, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "부평역": {
+  "name": "부평역",
+  "lat": 37.49008,
+  "lng": 126.72427,
+  "display": "부평역 북광장, 부평동, 부평구, 인천광역시, 21404, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "서면역": {
+  "name": "서면역",
+  "lat": 35.15817,
+  "lng": 129.05953,
+  "display": "서면, 중앙대로, 범전동, 부전1동, 부산진구, 부산광역시, 47291, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "센텀시티역": {
+  "name": "센텀시티역",
+  "lat": 35.1696,
+  "lng": 129.13344,
+  "display": "센텀시티역,벡스코, 벡스코 광장, 우2동, 해운대구, 부산광역시, 48060, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "사상역": {
+  "name": "사상역",
+  "lat": 35.16249,
+  "lng": 128.989,
+  "display": "사상, 백양대로646번나길, 괘법동, 사상구, 부산광역시, 46967, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "동대구역": {
+  "name": "동대구역",
+  "lat": 35.8773,
+  "lng": 128.62745,
+  "display": "동대구역, 동부로, 신천4동, 동구, 대구광역시, 41244, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "대전역": {
+  "name": "대전역",
+  "lat": 36.33135,
+  "lng": 127.43336,
+  "display": "대전역, 중앙로, 정동, 중앙동, 동구, 대전광역시, 34626, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "울산역": {
+  "name": "울산역",
+  "lat": 35.55131,
+  "lng": 129.13793,
+  "display": "울산, 진장길, 울주군, 울산광역시, 44941, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "전주역": {
+  "name": "전주역",
+  "lat": 35.85005,
+  "lng": 127.16236,
+  "display": "전주, 680, 동부대로, 우아동3가, 덕진구, 전주시, 전북특별자치도, 54908, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "청주역": {
+  "name": "청주역",
+  "lat": 36.6471,
+  "lng": 127.39234,
+  "display": "청주역, 청주역로358번길, 서촌동, 흥덕구, 청주시, 충청북도, 28113, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "원주역": {
+  "name": "원주역",
+  "lat": 37.31641,
+  "lng": 127.92282,
+  "display": "원주, 1860, 북원로, 남원주역세권개발사업, 원주시, 강원특별자치도, 26395, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "강릉역": {
+  "name": "강릉역",
+  "lat": 37.76452,
+  "lng": 128.8994,
+  "display": "강릉, 176, 용지로, 교2동, 강릉시, 강원특별자치도, 25491, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "천안역": {
+  "name": "천안역",
+  "lat": 36.81028,
+  "lng": 127.14684,
+  "display": "천안, 239, 대흥로, 대흥동, 동남구, 천안시, 충청남도, 31122, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "세종시청": {
+  "name": "세종시청",
+  "lat": 36.4787,
+  "lng": 127.28884,
+  "display": "세종시청.교육청.시의회, 한누리대로, 보람동, 용포리, 세종특별자치시, 30151, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "남양주역": {
+  "name": "남양주역",
+  "lat": 37.60878,
+  "lng": 127.16119,
+  "display": "도농, 경춘로, 다산8통, 지금동, 지금지구, 다산2동, 남양주시, 경기도, 12258, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "분당선 죽전역": {
+  "name": "분당선 죽전역",
+  "lat": 37.32457,
+  "lng": 127.10741,
+  "display": "죽전, 536, 포은대로, 죽전동, 신봉동, 수지구, 용인시, 경기도, 16896, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "인천역": {
+  "name": "인천역",
+  "lat": 37.47586,
+  "lng": 126.61746,
+  "display": "인천역(차이나타운), 제물량로, 북성동2가, 북성동, 제물포구, 인천광역시, 22312, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "부산역": {
+  "name": "부산역",
+  "lat": 35.11555,
+  "lng": 129.04259,
+  "display": "부산, 1187-21, 중앙대로214번길, 초량동, 초량3동, 동구, 부산광역시, 48760, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ },
+ "대구역": {
+  "name": "대구역",
+  "lat": 35.8761,
+  "lng": 128.596,
+  "display": "대구한의대병원, 경부고속도로, 사복동, 혁신동, 동구, 대구광역시, 41070, 대한민국",
+  "source": "manual"
+ },
+ "광주송정역": {
+  "name": "광주송정역",
+  "lat": 35.1382,
+  "lng": 126.79178,
+  "display": "광주송정역, 상무대로, 송정동, 광산구, 광주, 전남광주통합특별시, 62430, 대한민국",
+  "source": "OpenStreetMap Nominatim (ODbL 1.0)"
+ }
+}

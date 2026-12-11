@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}상태판 — 크루패스{% endblock %}
+{% block content %}
+<div class="wrap">
+{% if locked %}
+  <h1 style="font-size:28px;letter-spacing:-.6px;">상태판 (관리자)</h1>
+  <p style="color:#6b7280;">주소 뒤에 <code>?token=</code> 관리자 토큰이 필요합니다{% if token_hint %} (로컬 기본값: local-admin){% endif %}.</p>
+{% else %}
+  <p class="eyebrow">운영 상태판</p>
+  <h1 style="font-size:clamp(26px,4vw,34px);letter-spacing:-.8px;margin:0 0 4px;">수익·리드·수집 현황</h1>
+  <p style="color:#6b7280;margin:0 0 18px;">
+    <span class="switch">
+      {% if billing %}<span class="dot-on"></span>과금 ON{% else %}<span class="dot-off"></span>과금 OFF{% endif %}
+    </span>
+    <span style="margin-left:8px;">— {% if billing %}청구가 발생합니다{% else %}실업급여 수급 중이라 모든 기능 무료, 청구 없음{% endif %}</span>
+  </p>
+
+  <div class="kpis">
+    <div class="kpi"><b>{{ summary.total }}</b><span>지원 연결(리드)</span></div>
+    <div class="kpi"><b>{{ summary.by_kind.get('call', 0) }}</b><span>전화 연결</span></div>
+    <div class="kpi"><b>{{ summary.by_kind.get('link', 0) + summary.by_kind.get('apply', 0) }}</b><span>원문 지원</span></div>
+    <div class="kpi"><b>{{ summary.by_kind.get('mcp', 0) }}</b><span>MCP 호출</span></div>
+    <div class="kpi"><b>{{ summary.sponsored_leads }}</b><span>추천 슬롯 리드</span></div>
+    <div class="kpi"><b>{{ '{:,}'.format(summary.billed_krw) }}원</b><span>청구 금액(현재)</span></div>
+  </div>
+
+  <div class="section-head"><h2>공고·수집</h2></div>
+  <div class="kpis">
+    <div class="kpi"><b>{{ counts.total }}</b><span>전체 공고</span></div>
+    <div class="kpi"><b>{{ counts.blocked_minwage }}</b><span>최저임금 미달(비노출)</span></div>
+    <div class="kpi"><b>{{ inbound }}</b><span>인력소 등록</span></div>
+    <div class="kpi"><b>{{ sponsored|length }}</b><span>추천 슬롯</span></div>
+  </div>
+
+  <div class="section-head"><h2>추천(스폰서) 슬롯</h2><span>베타 기간 무료</span></div>
+  <table class="docs">
+    <thead><tr><th>공고</th><th>지역</th><th>일당</th><th>만료</th><th>가격</th></tr></thead>
+    <tbody>
+      {% for s in sponsored %}
+      <tr><td>{{ s.title }}</td><td>{{ s.region }}</td><td>{{ s.pay_text }}</td>
+          <td>{{ s.sponsored_until or '-' }}</td><td>{{ '{:,}'.format(price.sponsored_slot_7d) }}원/7일 (미청구)</td></tr>
+      {% else %}
+      <tr><td colspan="5" style="color:#6b7280">아직 추천 슬롯이 없습니다. 툴에서 공고를 올린 뒤 발급되는 내리기 코드로 켤 수 있습니다.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="section-head"><h2>최근 리드</h2></div>
+  <table class="docs">
+    <thead><tr><th>일자</th><th>건수</th></tr></thead>
+    <tbody>
+      {% for d in summary.by_day %}
+      <tr><td>{{ d.d }}</td><td>{{ d.n }}</td></tr>
+      {% else %}
+      <tr><td colspan="2" style="color:#6b7280">아직 리드가 없습니다.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="section-head"><h2>수집 로그</h2></div>
+  <table class="docs">
+    <thead><tr><th>시각</th><th>출처</th><th>결과</th><th>건수</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr><td>{{ log.ran_at|dt }}</td><td>{{ log.source }}</td>
+          <td>{% if log.ok %}성공{% else %}실패{% endif %}</td><td>{{ log.count }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p style="color:#8a909a;font-size:12.5px;margin-top:16px;">
+    과금 스위치: <code>app.py</code>의 <code>config.BILLING_ENABLED</code> (환경변수 <code>CREWPASS_BILLING</code>).
+    현재 모드 {{ state.mode }} · 마지막 수집 {{ state.last_run|dt or '스냅샷' }}.
+  </p>
+{% endif %}
+</div>
+{% endblock %}

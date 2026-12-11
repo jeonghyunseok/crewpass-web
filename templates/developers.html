@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}AI 비서 연결 — 크루패스 API{% endblock %}
+
+{% block content %}
+<div class="wrap-narrow doc">
+  <p class="eyebrow">외부 AI 비서 연결</p>
+  <h1>피클·GPT·클로드가 직접 부르는 API</h1>
+  <p>근로자가 자기 AI 비서에게 “내일 부산 사상구 노가다 갈 데 없냐”라고 물으면, 비서가 이 API를 불러 답하게 만듭니다.
+     결과에는 항상 출처·수집 시각·원문 링크가 붙습니다. 서버가 없을 때는 <b>정적 JSON</b>으로도 같은 데이터를 받을 수 있습니다.</p>
+
+  <h2>1. 한 줄 매칭</h2>
+  <pre class="code">POST /api/v1/match
+{"query": "내일 부산 사상구 철근 일당 18만 이상", "limit": 5}
+
+→ {"answer": "3건 찾았어요...", "jobs": [
+     {"title": "부산 사상구 철근공 모집", "region": "부산 사상구",
+      "pay_text": "182000원 ~ 190000원", "work_kind": "일용",
+      "source_name": "건설e음", "source_url": "https://...", "collected_at": "2026-12-12T01:17:00+09:00"}]}</pre>
+
+  <h2>2. 조건·위치 검색</h2>
+  <pre class="code">GET /api/v1/jobs?q=하남 형틀&min_daily=180000&daily_only=true&limit=10
+GET /api/v1/jobs?near=부산역&radius_km=20          # 지역·역 이름
+GET /api/v1/jobs?lat=35.1155&lng=129.0425&radius_km=10   # 내 위치
+GET /api/v1/jobs?kind=단기                        # 일용/단기/상용 구분
+GET /api/v1/jobs/&lt;id&gt;
+GET /api/v1/sources    # 출처·라이선스·마지막 수집 로그
+GET /api/v1/stats</pre>
+
+  <h2>3. 정적 데이터 (서버 없이)</h2>
+  <p>GitHub Pages 배포본은 같은 데이터를 파일로 제공합니다. 키 없이 바로 받아 쓰세요.</p>
+  <pre class="code">GET {{ base }}/data/jobs.json      # 공개 공고 전체(전국, 최저임금 미달 제외)
+GET {{ base }}/data/regions.json   # 전국 시·군·구·역 좌표(거리 계산용)
+GET {{ base }}/data/meta.json      # 생성 시각·건수·기준값
+GET {{ base }}/llms.txt            # AI에게 주는 설명서</pre>
+
+  <h2>4. MCP 툴 스키마</h2>
+  <p>MCP 호스트에 그대로 넣을 수 있는 스키마를 <code>/mcp.json</code> 에서 제공합니다. 툴은 <code>search_jobs</code>,
+     <code>get_job</code>, <code>list_sources</code>, <code>connect_job</code> 네 개입니다.</p>
+  <pre class="code">curl -s {{ request.host_url if not static_mode else base ~ '/' }}mcp.json | jq .tools[].name
+"search_jobs"  "get_job"  "list_sources"  "connect_job"</pre>
+
+  <h2>5. AI에게 주는 설명서</h2>
+  <p><a href="{{ u('/llms.txt') }}" style="color:#1f5eff;font-weight:700">/llms.txt</a> · <a href="{{ u('/openapi.json') }}" style="color:#1f5eff;font-weight:700">/openapi.json</a></p>
+
+  <h2>6. 인력소 공고 올리기</h2>
+  <pre class="code">POST /api/v1/inbound
+{"text": "12/13 하남 미사 형틀 4명 일당 19만 010-2481-7730", "consent": true}
+
+→ {"ok": true, "id": 3, "token": "내리기코드", "search_url": "/?q=경기 하남시 형틀"}</pre>
+  <p style="color:#6b7280;font-size:13px;">정적 배포본에서는 게시 API가 없습니다(서버 모드 전용). 카드·출역표·명세서는 정적 페이지에서도 동작합니다.</p>
+
+  <h2>지금 연결된 출처</h2>
+  <table class="docs">
+    <thead><tr><th>출처</th><th>형태</th><th>라이선스·제약</th></tr></thead>
+    <tbody>
+    {% for key, s in sources.items() %}
+      <tr>
+        <td><b>{{ s.short }}</b><br><span style="color:#6b7280;font-size:12.5px">{{ s.name }}</span></td>
+        <td>{{ s.kind }}</td>
+        <td>{{ s.license }}<br><span style="color:#6b7280;font-size:12.5px">{{ s.commercial }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p style="color:#6b7280;font-size:13px;">마지막 수집: {{ state.last_run|dt or '스냅샷' }} · 모드 {{ state.mode }}</p>
+</div>
+{% endblock %}
