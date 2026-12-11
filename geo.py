@@ -250,7 +250,10 @@ def region_matches(job_region: str, wanted: str) -> bool:
         return True
     if not a:
         return False
-    return a.startswith(b) or b.startswith(a)
+    if a.startswith(b) or b.startswith(a):
+        return True
+    # 2026 통합 표기('전남광주')처럼 지역명이 중간에 붙은 경우도 같은 권역으로 본다.
+    return len(b) >= 2 and b in a
 
 
 def sido_of(region: str) -> str:

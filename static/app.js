@@ -310,7 +310,8 @@
     const a = norm(jobRegion), b = norm(wanted);
     if (!b) return true;
     if (!a) return false;
-    return a.indexOf(b) === 0 || b.indexOf(a) === 0;
+    if (a.indexOf(b) === 0 || b.indexOf(a) === 0) return true;
+    return b.length >= 2 && a.indexOf(b) >= 0;
   }
 
   const TRADES = [
@@ -391,6 +392,9 @@
       if (parsed.trade && job.trade === parsed.trade) { score += 22; why.push(tradeLabel(parsed.trade) + " 공종"); }
       if (kind === "일용") { score += 18; if (!parsed.daily_only) why.push("일용직"); }
       else if (kind === "단기") score += 6;
+      const titleText = String(job.title || "");
+      if (["건설", "현장", "공사", "공구", "타설", "골조", "신축", "증축", "철거", "토목", "조경", "도급", "하도급", "안전"].some((h) => titleText.indexOf(h) >= 0)) score += 8;
+      else if (["생산", "제조", "공장", "포장", "조립"].some((h) => titleText.indexOf(h) >= 0)) score -= 6;
       if (job.source === "inbound") { score += 10; why.push("인력소 직접 등록"); }
       if (job.posted_at) {
         const days = (now - new Date(job.posted_at + "T00:00:00+09:00").getTime()) / 86400000;

@@ -198,6 +198,12 @@ def search(jobs: list[dict], parsed: dict, limit: int = 20, today: date | None =
                 why.append("일용직")
         elif kind == "단기":
             score += 6
+        # 현장직 우선: '공장 생산·제조'보다 '공사·현장·공구'를 위로
+        title = job.get("title") or ""
+        if any(h in title for h in taxonomy.CONSTRUCTION_HINTS) or "현장" in title:
+            score += 8
+        elif any(w in title for w in ("생산", "제조", "공장", "포장", "조립")):
+            score -= 6
         if job.get("source") == "inbound":
             score += 10
             why.append("인력소 직접 등록")
