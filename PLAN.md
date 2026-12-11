@@ -225,3 +225,21 @@
 - **관심 지역 보강**: 전국 트랙에서 빠지는 하남시는 매 수집마다 1페이지씩 따로 확인(`CREWPASS_SEED_AREAS`, 기본 `경기 하남시`).
 - **위치만 준 검색**: "하남 근처"처럼 위치만 주면 일용으로 좁히지 않고 가까운 공고 전체(일용 우선 정렬)를 보여준다.
 - **정적 자산 캐시**: `?v=빌드시각`으로 배포 직후 옛 JS가 남는 문제 제거.
+
+## 13. 실시간 백엔드 — Cloudflare Workers + D1 (2026-12-12)
+
+정적 배포(GitHub Pages)만으로는 ① 소장이 올린 공고가 사라지고 ② 근로자의 지원이 소장에게 닿지 않는다.
+그 두 가지를 0원으로 메우는 서버를 `worker/` 에 만들었다(배포: `worker/DEPLOY.md`).
+
+- **스택**: Cloudflare Workers(무료 10만 요청/일) + D1(무료 5GB). 결제 카드 불필요.
+- **DB**: `jobs`(공공 수집 + 소장 등록), `applications`(실시간 지원), `leads`(전화·원문·MCP 연결), `sponsors`, `collect_logs`.
+- **핵심 흐름**:
+  1. 소장 툴에서 '공개 보드에 올리기' → `POST /api/v1/jobs` → D1 저장 + 8자리 `manage_code`(SHA-256 저장) + 최저임금 미달 400.
+  2. 근로자 카드의 **바로 출역 지원** → `POST /api/v1/apply`(이름·연락처·공종·가능일·메모) → `applications`+`leads` 동시 저장, `lead_id`와 소장 연락 안내 반환. 1시간 내 같은 번호는 중복으로 처리.
+  3. 외부 AI 비서는 `POST /mcp` 의 `search_jobs`·`get_job`·**`apply_job`**·`connect_job` 으로 같은 일을 한다(`GET /openapi.json`, `/mcp.json`).
+  4. 소장은 `GET /api/v1/jobs/:id/applications?manage_code=` 로 지원자 명단을 보고, `DELETE /api/v1/jobs/:id` 로 공고를 내린다.
+- **수익 스위치**: `BILLING_ENABLED=false` 그대로. 지원·리드·스폰서 모두 0원으로 기록되고 대시보드에만 남는다.
+- **프론트 연결**: `static/api.js` — `?api=https://...workers.dev` 한 번 열면 브라우저에 저장. 연결이 없으면 기존 정적 JSON 모드 그대로(검색·카드·출역표·노임표 동작, 게시·실시간 지원만 꺼짐).
+- **검증(배포 전)**: `worker/test/run.mjs` 129개(D1 대역), `worker/test/frontend.mjs` 24개(jsdom 으로 실제 화면+Worker+D1), `worker/tests/wrangler_check.py` 21개(실제 workerd+로컬 D1). 기존 파이썬 API 87·MCP 8·JS 21도 그대로 통과.
+
+**남은 것**: Cloudflare 계정 로그인(사람 1회) → `bash worker/scripts/provision.sh`(D1 생성·스키마) → `CREWPASS_ADMIN_TOKEN=... bash worker/scripts/deploy.sh` → `node worker/scripts/push-jobs.mjs`(공공 688건) → 사이트를 `?api=...`로 한 번 열기.

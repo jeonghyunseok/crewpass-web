@@ -15,8 +15,8 @@ cd "$(dirname "$0")/.."
 echo "== 1) 로그인 확인"
 npx wrangler whoami
 
-echo "== 2) D1 스키마 적용"
-npx wrangler d1 execute crewpass-db --remote --file=./schema.sql
+echo "== 2) D1 준비(처음이면 생성) + 스키마 적용"
+bash scripts/provision.sh
 
 echo "== 3) 운영자 토큰 등록"
 printf '%s' "$CREWPASS_ADMIN_TOKEN" | npx wrangler secret put ADMIN_TOKEN
