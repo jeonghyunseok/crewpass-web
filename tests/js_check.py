@@ -166,6 +166,7 @@ def main() -> int:
           f'{parsed["region"]}/{parsed["region_detail"]}')
     check("툴 파싱(인원·일당)", parsed["headcount"] == 4 and parsed["pay"] == 190000, f'{parsed["headcount"]}/{parsed["pay"]}')
     check("툴 파싱(공종)", parsed["trade"] == "형틀", parsed["trade"])
+    check("툴 파싱(현장명)", parsed["company"] == "미사강변 3공구", parsed["company"])
     check("툴 파싱(집합·준비물)", "미사역" in parsed["meeting"] and "안전화" in parsed["supplies"],
           f'{parsed["meeting"]}/{parsed["supplies"]}')
 

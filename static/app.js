@@ -121,7 +121,12 @@
     const idx = list.findIndex((x) => x.id === job.id);
     if (idx >= 0) list.splice(idx, 1);
     else {
-      list.unshift(Object.assign({}, job, { saved_at: Date.now() }));
+      const href = job.href || job.source_url || "";
+      const kind = job.kind || (job.contact ? "call" : "link");
+      list.unshift({
+        id: job.id, title: job.title || "", region: job.region || "",
+        pay: job.pay || job.pay_text || "", href: href, kind: kind, saved_at: Date.now()
+      });
       list = list.slice(0, 30);
     }
     writeJSON(SAVED_KEY, list);
@@ -504,6 +509,8 @@
   function renderStatic() {
     const params = new URLSearchParams(location.search);
     let q = (params.get("q") || "").trim();
+    const qInput = document.querySelector("form.ask input[name=q]");
+    if (qInput) qInput.value = q;
     let radius = parseFloat(params.get("radius"));
     if (isNaN(radius)) radius = null;
     const anchor = resolveAnchor(params);

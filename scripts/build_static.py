@@ -113,6 +113,10 @@ def main() -> int:
     with open(os.path.join(DIST, "data", "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
 
+    # 정적 배포본의 /legal 상태 표시
+    crewpass.COLLECT_STATE.update({"mode": "정적 배포(6시간 주기 자동 수집)",
+                                   "last_run": meta["generated_at"], "last_error": None})
+
     # ---- 정적 자산 -------------------------------------------------------
     for name in ("style.css", "app.js", "tool.js"):
         shutil.copyfile(os.path.join(ROOT, "static", name), os.path.join(DIST, "static", name))

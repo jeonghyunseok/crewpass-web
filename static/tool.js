@@ -155,7 +155,8 @@
       }
       if (!supplies && line.indexOf("준비물") >= 0) supplies = line.split("준비물")[1].replace(/^[\s:,\-]+/, "");
       if (!company && (line.indexOf("현장") >= 0 || line.indexOf("공구") >= 0)) {
-        company = line.split(/현장|공구/).slice(1).join("").replace(/^[\s:,\-]+/, "").split(/연락|문의|전화|010-/)[0].trim();
+        const m = line.match(/(?:현장|공구)\s*[:\-]?\s*(.+)$/);
+        if (m) company = m[1].split(/연락|문의|전화|010-/)[0].replace(/^[\s:,\-]+/, "").trim();
       }
     });
     const phone = flat.match(/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/);
