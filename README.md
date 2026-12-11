@@ -7,6 +7,17 @@
 - 기획서: [`PLAN.md`](PLAN.md) · 수집·법적 기준 화면: `/legal`
 - 외부 AI 연결 문서: `/developers`, `/llms.txt`, `/openapi.json`, `/mcp.json`
 
+## 라이브 배포 상태
+
+| 항목 | 상태 |
+|---|---|
+| 사이트 | https://jeonghyunseok.github.io/crewpass-web/ (GitHub Pages, `gh-pages` 브랜치) |
+| 소스 | https://github.com/jeonghyunseok/crewpass-web (`main`) |
+| 데이터 | `dist/data/jobs.json` — 688건(일용 381·단기 4·상용 303), 16개 시·도 |
+| 자동 갱신 | `.github/workflows` 권한 때문에 워크플로 파일은 **`docs/github-actions-deploy.yml`** 에 있다. 6시간 자동 수집을 켜려면 GitHub 웹 편집기에서 이 파일을 `.github/workflows/deploy.yml` 로 복사해 커밋하면 된다(그때부터 6시간마다 수집→빌드→gh-pages 배포). |
+
+수동 배포: `bash scripts/deploy_pages.sh`
+
 ## 두 가지 실행 모드
 
 | 모드 | 명령 | 특징 |
