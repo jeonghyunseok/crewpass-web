@@ -8,7 +8,7 @@
 // 수집기(collector.py)가 만든 dist/data/jobs.json 을 그대로 쓰므로,
 // 6시간 자동 수집 뒤 이 한 줄만 돌리면 실시간 API 도 최신이 된다.
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,7 +17,14 @@ const root = resolve(here, "..");
 
 const api = (process.env.CREWPASS_API || "").replace(/\/+$/, "");
 const token = process.env.CREWPASS_ADMIN_TOKEN || process.env.ADMIN_TOKEN || "";
-const file = process.argv[2] || resolve(root, "../crewpass-web/dist/data/jobs.json");
+const webCandidates = [
+  process.env.CREWPASS_WEB,
+  resolve(root, ".."),
+  resolve(root, "..", ".."),
+  resolve(root, "..", "crewpass-web"),
+].filter(Boolean);
+const defaultFile = (webCandidates.find((p) => existsSync(resolve(p, "dist", "data", "jobs.json"))) || resolve(root, "..", "crewpass-web")) + "/dist/data/jobs.json";
+const file = process.argv[2] || defaultFile;
 
 if (!api || !token) {
   console.error("CREWPASS_API 와 CREWPASS_ADMIN_TOKEN 환경변수가 필요해요.");

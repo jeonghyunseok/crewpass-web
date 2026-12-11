@@ -6,7 +6,7 @@
 //
 // 이미 있는 id 는 갱신하고, 소장 등록(inbound) 공고는 건드리지 않는다.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,7 +18,15 @@ const getArg = (name, fallback) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
 
-const src = resolve(root, getArg("--src", "../crewpass-web/dist/data/jobs.json"));
+// worker 가 crewpass-web/worker 일 수도, 형제 폴더일 수도 있다.
+const webCandidates = [
+  process.env.CREWPASS_WEB,
+  resolve(root, ".."),
+  resolve(root, "..", ".."),
+  resolve(root, "..", "crewpass-web"),
+].filter(Boolean);
+const defaultSrc = (webCandidates.find((p) => existsSync(resolve(p, "dist", "data", "jobs.json"))) || resolve(root, "..", "crewpass-web")) + "/dist/data/jobs.json";
+const src = resolve(root, getArg("--src", defaultSrc));
 const out = resolve(root, getArg("--out", "seed.sql"));
 const limit = Number(getArg("--limit", "0")) || 0;
 
