@@ -382,6 +382,16 @@ export async function applyToJob(env, payload = {}, request = null, surface = "w
   const meta = clientMeta(request);
   const now = isoNow();
 
+  // 같은 곳에서 한 시간에 30건 넘게 넣으면 막는다(지원서 도배 방지).
+  if (meta.ip) {
+    const recent = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM applications WHERE ip_hash = ? AND created_at >= ?",
+    ).bind(meta.ip, hoursAgoIso(1)).first();
+    if (Number(recent?.n || 0) >= 30) {
+      return { status: 429, body: { ok: false, error: "rate_limited", message: "지원 접수가 너무 많았어요. 잠시 뒤 다시 시도해 주세요." } };
+    }
+  }
+
   const dupe = await env.DB.prepare(
     "SELECT lead_id, created_at FROM applications WHERE job_id = ? AND phone = ? AND created_at >= ? ORDER BY id DESC LIMIT 1",
   ).bind(jobId, phone, hoursAgoIso(1)).first();

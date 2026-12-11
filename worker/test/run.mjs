@@ -362,6 +362,26 @@ async function main() {
   r = await call(worker, env, `/api/v1/jobs/${encodeURIComponent(jobA.id)}/close`, { method: "POST", body: { manage_code: codeA } });
   eq("같은 동작 close 200", r.status, 200);
 
+  // ---------------------------------------------------------------- 지원 도배 방지
+  section("지원 도배 방지");
+  {
+    const spammerIp = "198.51.100.7";
+    for (let i = 0; i < 30; i += 1) {
+      await call(worker, env, "/api/v1/apply", {
+        method: "POST",
+        headers: { "cf-connecting-ip": spammerIp },
+        body: { job_id: jobB.id, name: `지원자${i}`, phone: `010-8765-${String(1000 + i).slice(-4)}` },
+      });
+    }
+    const blocked = await call(worker, env, "/api/v1/apply", {
+      method: "POST",
+      headers: { "cf-connecting-ip": spammerIp },
+      body: { job_id: jobB.id, name: "지원자X", phone: "010-9999-0000" },
+    });
+    eq("한 시간 30건 초과 429", blocked.status, 429);
+    eq("지원 도배 코드", blocked.data.error, "rate_limited");
+  }
+
   // ---------------------------------------------------------------- 도배 방지
   section("도배 방지 · 빈 DB");
   {
