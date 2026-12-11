@@ -60,11 +60,6 @@
   </div>
   {% if parsed.when %}<p class="relaxed note-soft">공공 공고에는 출근 날짜가 없어서 마감일 기준으로 보여드려요. 날짜·집합 장소는 원문에서 확인하세요.</p>{% endif %}
 
-  <section id="savedBox" hidden>
-    <div class="section-head"><h2>관심 현장</h2><span>저장한 공고는 이 브라우저에만 남아요</span></div>
-    <ul class="jobs" id="savedList"></ul>
-  </section>
-
   <div id="results">
   {% if not static_mode %}
     {% if jobs %}
@@ -132,6 +127,11 @@
     </div>
   {% endif %}
   </div>
+
+  <section id="savedBox" hidden>
+    <div class="section-head"><h2>관심 현장</h2><span>저장한 공고는 이 브라우저에만 남아요</span></div>
+    <ul class="jobs" id="savedList"></ul>
+  </section>
 
   <div class="stats-strip">
     <span><span class="dot"></span>공개 공고 <b>{{ stats.total }}</b>건</span>
