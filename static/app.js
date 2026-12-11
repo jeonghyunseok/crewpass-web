@@ -577,6 +577,12 @@
     }
   }
 
+  // 테스트·재사용용 (정적 검색 엔진 밖으로 노출)
+  window.CrewPassCore = {
+    setData(d) { DATA = d; buildIndex(); },
+    parseQuery, scoreJobs, dailyTax, dailyAmount, matchRegion, regionMatches, jobCard, renderStatic, buildIndex
+  };
+
   // 검색 폼은 정적 페이지에서 index.html 로 보낸다
   const askForm = $("askForm");
   if (askForm) askForm.setAttribute("action", BASE + "/index.html");

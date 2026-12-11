@@ -78,18 +78,20 @@
     return { name: best.name, alias: best.detail, kind: best.kind };
   }
 
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
   function pickDate(text, today) {
     const t = String(text || "");
     let m = t.match(/(\d{1,2})\s*[/월.]\s*(\d{1,2})/);
     if (m) {
       const month = +m[1], day = +m[2];
-      const year = month >= today.getMonth() ? today.getFullYear() : today.getFullYear() + 1;
+      const year = month >= today.getMonth() + 1 ? today.getFullYear() : today.getFullYear() + 1;
       const d = new Date(year, month - 1, day);
-      if (!isNaN(d)) return d.toISOString().slice(0, 10);
+      if (!isNaN(d.getTime()) && d.getDate() === day) return ymd(d);
     }
     const rel = { "오늘": 0, "내일": 1, "모레": 2 };
     for (const [word, delta] of Object.entries(rel)) {
-      if (t.indexOf(word) >= 0) { const d = new Date(today); d.setDate(d.getDate() + delta); return d.toISOString().slice(0, 10); }
+      if (t.indexOf(word) >= 0) { const d = new Date(today); d.setDate(d.getDate() + delta); return ymd(d); }
     }
     const wm = t.match(/([월화수목금토일])\s*요일/);
     if (wm) {
@@ -98,7 +100,7 @@
       let ahead = (idx - ((d.getDay() + 6) % 7) + 7) % 7;
       if (ahead === 0) ahead = 7;
       d.setDate(d.getDate() + ahead);
-      return d.toISOString().slice(0, 10);
+      return ymd(d);
     }
     return "";
   }
@@ -122,7 +124,7 @@
     }));
 
     let headcount = 1;
-    const hm = flat.match(/(\d{1,3})\s*(명|분|사람|인)\b/);
+    const hm = flat.match(/(\d{1,3})\s*(명|분|사람|인)/);
     if (hm) headcount = parseInt(hm[1], 10);
 
     let pay = null;
@@ -139,9 +141,17 @@
     let meeting = "", supplies = "", company = "";
     text.split(/\n+/).map((l) => l.trim()).filter(Boolean).forEach((line) => {
       if (!meeting && /집합|모임/.test(line)) {
-        let tail = line.split(/집합|모임/).slice(1).join("").replace(/^[\s:,\-/]+/, "");
-        tail = tail.replace(/\d{1,2}\s*[:시]\s*\d{0,2}\s*(반)?\s*(까지|부터)?/, "").split(/일당|현장|준비물|연락|010-|문의/)[0].replace(/^[\s:,\-/]+/, "");
-        if (tail.length >= 2) meeting = tail;
+        const parts = line.split(/집합|모임\s*/);
+        const head = parts[0] || "";
+        const tail = parts.slice(1).join("");
+        const clean = (chunk) => String(chunk || "")
+          .replace(/\d{1,2}\s*[:시]\s*\d{0,2}\s*(반)?\s*(까지|부터)?/, "")
+          .split(/일당|현장|준비물|연락|010-|문의/)[0]
+          .replace(/^[\s:,\-/]+/, "").replace(/[\s:,\-/]+$/, "");
+        const candidates = [clean(tail.split("/")[0]), clean(head.split("/").pop())];
+        for (const c of candidates) {
+          if (c.length >= 2) { meeting = c; break; }
+        }
       }
       if (!supplies && line.indexOf("준비물") >= 0) supplies = line.split("준비물")[1].replace(/^[\s:,\-]+/, "");
       if (!company && (line.indexOf("현장") >= 0 || line.indexOf("공구") >= 0)) {
@@ -559,6 +569,10 @@
       }
     });
   }
+
+  window.CrewPassTool = {
+    localParse, buildCardLocal, payrollLocal, receiptLocal, dailyTax, setRegions: (r) => { REGIONS = r; }
+  };
 
   build();
 })();

@@ -11,3 +11,7 @@ data/last_collect.json
 .env
 .DS_Store
 shots/
+
+# GitHub App(workflows 권한 없음) 때문에 워크플로 파일은 여기 두지 않는다.
+# 실제 파일: docs/github-actions-deploy.yml → 사용자가 .github/workflows/deploy.yml 로 옮기면 켜진다.
+.github/workflows/deploy.yml
