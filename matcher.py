@@ -267,4 +267,4 @@ def summary_line(parsed: dict) -> str:
         parts.append(parsed["when"])
     if parsed.get("kind"):
         parts.append(f"{parsed['kind']}만")
-    return " · ".join(parts) if parts else "조건 없이 가까운 일용 공고"
+    return " · ".join(parts) if parts else "조건 없이 가까운 공고"

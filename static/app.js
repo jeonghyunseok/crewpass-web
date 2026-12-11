@@ -509,7 +509,7 @@
     if (isNaN(radius)) radius = null;
     const anchor = resolveAnchor(params);
     if (anchor && radius == null) radius = 20;
-    if (!q) q = anchor ? "일용" : "전국 일용";
+    if (!q) q = anchor ? "" : "전국 일용";
 
     const parsed = parseQuery(q);
     let results = scoreJobs(DATA.jobs, parsed, anchor, radius);
@@ -542,7 +542,7 @@
       if (parsed.trade) bits.push("공종 " + tradeLabel(parsed.trade));
       if (parsed.min_daily) bits.push("일당 " + fmt(parsed.min_daily) + "원 이상");
       if (parsed.kind) bits.push(parsed.kind + "만");
-      text.textContent = bits.length ? bits.join(" · ") : "조건 없이 가까운 일용 공고";
+      text.textContent = bits.length ? bits.join(" · ") : "조건 없이 가까운 공고";
       if (count) count.textContent = "· " + shown.length + "건";
       if (anchorEl) anchorEl.textContent = anchor ? "· " + anchor.label + " 기준" + (radius ? " " + radius + "km" : "") : "";
       box.hidden = false;

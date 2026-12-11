@@ -306,7 +306,7 @@ def home():
     if anchor and radius is None:
         radius = 20.0  # 위치를 줬으면 기본 20km
     if not q:
-        q = "일용" if anchor else "전국 일용"
+        q = "" if anchor else "전국 일용"
 
     jobs, parsed, relaxed = find_jobs(q, limit=30, anchor=anchor, radius_km=radius)
     public = [j for j in all_jobs() if j.get("minwage_ok", 1)]

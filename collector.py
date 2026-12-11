@@ -52,6 +52,8 @@ PAGE_SIZE = 100                        # 목록 1페이지 최대 건수
 DAILY_PAGES = 6                        # 전국 일용직 페이지 수(최대 600건)
 GENERAL_PAGES = 2                      # 전국 최신 일반(상용·단기) 페이지 수
 EUM_DAILY_CODE = "D"                   # 고용형태 코드: D=일용직, C=상용직
+# 운영자가 지정한 관심 생활권 — 트랙1·2에서 빠져도 매번 1페이지씩 확인한다.
+SEED_AREAS = [a.strip() for a in os.environ.get("CREWPASS_SEED_AREAS", "경기 하남시").split(",") if a.strip()]
 
 SOURCES = {
     "eum": {
@@ -314,6 +316,20 @@ class CrewEumSource:
                 time.sleep(REQUEST_DELAY)
             tracks["general"] = {"available": general_total, "collected": general_got,
                                 "pages": self.general_pages}
+
+            # 트랙 2.5 — 관심 생활권(기본: 경기 하남시)은 매번 1페이지 확인
+            seed_got: dict[str, int] = {}
+            for area in SEED_AREAS:
+                try:
+                    items, _total = self._page(self._payload(1, area=area, record_count=self.per_area))
+                    seed_got[area] = take(items)
+                    requests_made += 1
+                except (requests.RequestException, ValueError) as exc:
+                    errors.append(f"seed {area}: {exc.__class__.__name__}")
+                    requests_made += 1
+                time.sleep(REQUEST_DELAY)
+            if seed_got:
+                tracks["seed"] = seed_got
 
             # 트랙 3 — 위 두 트랙에 한 건도 없는 시·도는 그 지역만 1페이지 보강(전국 17곳 노출 보장)
             seen_sido = {j.get("sido") for j in jobs}
