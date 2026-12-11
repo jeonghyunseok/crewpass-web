@@ -48,6 +48,7 @@ def main() -> int:
     os.environ["CREWPASS_OFFLINE"] = "1"
     os.environ["CREWPASS_STATIC"] = "1"
     os.environ["CREWPASS_BASE_PATH"] = base
+    os.environ["CREWPASS_ASSET_VERSION"] = datetime.now(KST).strftime("%Y%m%d%H%M")
     os.environ.setdefault("CREWPASS_DB", os.path.join(ROOT, "data", "crewpass.db"))
     if public:
         os.environ["CREWPASS_PUBLIC_BASE"] = public

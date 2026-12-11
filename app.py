@@ -37,6 +37,8 @@ STORE = collector.Store()
 # ---------------------------------------------------------------------------
 BASE_PATH = os.environ.get("CREWPASS_BASE_PATH", "").rstrip("/")
 STATIC_MODE = os.environ.get("CREWPASS_STATIC") == "1"
+# 정적 배포에서 자산 캐시(약 10분)를 피하려고 빌드 시각을 붙인다.
+ASSET_VERSION = os.environ.get("CREWPASS_ASSET_VERSION", str(int(__import__("time").time())))
 STATIC_PAGES = {"/": "index.html", "/tool": "tool.html", "/legal": "legal.html",
                 "/developers": "developers.html"}
 
@@ -77,7 +79,7 @@ def inject_globals():
         "static_mode": STATIC_MODE,
         "u": page_url,
         "job_url": job_page_url,
-        "asset": lambda name: f"{BASE_PATH}/static/{name}",
+        "asset": lambda name: f"{BASE_PATH}/static/{name}" + (f"?v={ASSET_VERSION}" if STATIC_MODE else ""),
     }
 
 
