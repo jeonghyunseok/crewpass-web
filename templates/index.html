@@ -52,7 +52,7 @@
   <div class="understand" id="understand" {% if not q %}hidden{% endif %}>
     <span class="label">이렇게 이해했어요</span>
     <span id="understandText">{{ summary }}</span>
-    {% if anchor %}<span id="understandAnchor">· {{ anchor.label }} 기준{% if radius %} {{ radius|round|int }}km{% endif %}</span>{% endif %}
+    <span id="understandAnchor">{% if anchor %}· {{ anchor.label }} 기준{% if radius %} {{ radius|round|int }}km{% endif %}{% endif %}</span>
     <span class="count" id="understandCount">· {{ jobs|length }}건</span>
   </div>
   <div id="notes">

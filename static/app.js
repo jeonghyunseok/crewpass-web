@@ -420,7 +420,7 @@
       const v = Number(n);
       if (v >= 100000 && v % 10000 === 0) return (v / 10000) + "만원";
       if (v >= 100000) return (v / 10000).toFixed(1).replace(".0", "") + "만원";
-      return n + "원";
+      return fmt(v) + "원";
     });
     const unit = { "일급": "일당", "시급": "시급", "시급(표기)": "시급" }[job.pay_type] || "";
     if (unit && text && text.indexOf(unit) < 0 && text.indexOf("급여") !== 0) return unit + " " + text;
@@ -531,6 +531,9 @@
     if (list) list.innerHTML = shown.map(jobCard).join("");
     if (empty) empty.hidden = shown.length > 0;
     if (list) list.hidden = shown.length === 0;
+
+    const radiusSel = document.querySelector('form.geo select[name=radius]');
+    if (radiusSel && radius) radiusSel.value = String(Math.round(radius));
 
     const box = $("understand"), text = $("understandText"), count = $("understandCount"), anchorEl = $("understandAnchor");
     if (box && text) {
